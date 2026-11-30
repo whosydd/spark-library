@@ -1,0 +1,38 @@
+import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import appCss from '../styles.css?url'
+import figmaCss from '../figma-workspace.css?url'
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'Spark Library — 设计灵感资源库' },
+      {
+        name: 'description',
+        content: '把精选的 UI 组件、动效、配色与设计灵感收进一个可搜索的资源库。',
+      },
+      { name: 'theme-color', content: '#10110f' },
+    ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'stylesheet', href: figmaCss },
+    ],
+  }),
+  shellComponent: RootDocument,
+})
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}

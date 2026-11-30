@@ -1,0 +1,4186 @@
+[
+  {
+    "id": "shadcn/ui-7e0a26e411",
+    "name": "shadcn/ui",
+    "url": "https://ui.shadcn.com",
+    "domain": "ui.shadcn.com",
+    "category": "组件与区块",
+    "description": "把组件源码复制进你的仓库，不装 npm 依赖",
+    "useCase": "新项目起手要一套自己能改的基础件",
+    "tags": [
+      "UI 组件",
+      "模板",
+      "代码工具",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "aceternity-ui-48be6b8b0b",
+    "name": "Aceternity UI",
+    "url": "https://ui.aceternity.com",
+    "domain": "ui.aceternity.com",
+    "category": "组件与区块",
+    "description": "React + Tailwind 展示型组件，动效偏重",
+    "useCase": "落地页要一整块有记忆点的区块",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "React",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "magic-ui-61b29da683",
+    "name": "Magic UI",
+    "url": "https://magicui.design",
+    "domain": "magicui.design",
+    "category": "组件与区块",
+    "description": "150+ 动画组件，按 shadcn 方式安装",
+    "useCase": "已有 shadcn 项目要补动效组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "21st.dev-18ddc4b68b",
+    "name": "21st.dev",
+    "url": "https://21st.dev",
+    "domain": "21st.dev",
+    "category": "组件与区块",
+    "description": "组件市场，条目过万，可搜索可安装",
+    "useCase": "想先找现成块，不手写",
+    "tags": [
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uimaxxing-b81996ec7f",
+    "name": "UImaxxing",
+    "url": "https://uimaxx.ing",
+    "domain": "uimaxx.ing",
+    "category": "组件与区块",
+    "description": "shadcn registry，成品界面件（对话条、行情卡、点阵 loader）",
+    "useCase": "要「整块界面」而不是单个按钮",
+    "tags": [
+      "UI 组件",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "bencho-d57dd3f78f",
+    "name": "Bencho",
+    "url": "https://bencho.dev",
+    "domain": "bencho.dev",
+    "category": "组件与区块",
+    "description": "可交互 React 组件与微交互，站点上直接能玩",
+    "useCase": "抄交互细节：签名板、图像对比、动态岛、语音条",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "motion-panels-b4a0d5f057",
+    "name": "Motion Panels",
+    "url": "https://motion-panels.letstri.dev",
+    "domain": "motion-panels.letstri.dev",
+    "category": "组件与区块",
+    "description": "用 Motion 做动画的可拖拽调整尺寸面板，无样式、框架无关",
+    "useCase": "面板布局要动画",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "motion-in-design-e390534ac3",
+    "name": "Motion In Design",
+    "url": "https://www.motionin.design",
+    "domain": "motionin.design",
+    "category": "组件与区块",
+    "description": "物理感、跟随光标的交互网页区块合集，复制提示词直接交给 AI 模型生成",
+    "useCase": "页面要滚动与光标联动的动感区块",
+    "tags": [
+      "AI",
+      "动效",
+      "UI 组件"
+    ],
+    "paid": true
+  },
+  {
+    "id": "threeui-045dc6045c",
+    "name": "ThreeUI",
+    "url": "https://threeui.com",
+    "domain": "threeui.com",
+    "category": "组件与区块",
+    "description": "可复制的 Three.js 组件、整站模板、WebGL 背景与着色器",
+    "useCase": "页面要 3D 场景或背景",
+    "tags": [
+      "UI 组件",
+      "图片素材",
+      "3D",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cult-ui-e8c594c669",
+    "name": "Cult UI",
+    "url": "https://cult-ui.com",
+    "domain": "cult-ui.com",
+    "category": "组件与区块",
+    "description": "shadcn 组件与 blocks，风格不撞车",
+    "useCase": "常规库找不到的页面段",
+    "tags": [
+      "UI 组件",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "kokonutui-2fe8293a39",
+    "name": "KokonutUI",
+    "url": "https://kokonutui.com",
+    "domain": "kokonutui.com",
+    "category": "组件与区块",
+    "description": "开源 React / Tailwind 组件",
+    "useCase": "免费可商用的基础件",
+    "tags": [
+      "UI 组件",
+      "开源",
+      "React",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "coss-ui-f87c68e362",
+    "name": "coss ui",
+    "url": "https://originui.com",
+    "domain": "originui.com",
+    "category": "组件与区块",
+    "description": "基于 Base UI 的组件库",
+    "useCase": "想换掉 Radix 底座",
+    "tags": [
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "base-ui-c1bf546a3f",
+    "name": "Base UI",
+    "url": "https://base-ui.com",
+    "domain": "base-ui.com",
+    "category": "组件与区块",
+    "description": "无样式、可访问的组件底座",
+    "useCase": "自己搭一套设计系统",
+    "tags": [
+      "UI 组件",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "heroui-ea12133725",
+    "name": "HeroUI",
+    "url": "https://www.heroui.com",
+    "domain": "heroui.com",
+    "category": "组件与区块",
+    "description": "成套组件库（原名 NextUI）",
+    "useCase": "要开箱即用，不想自己拼",
+    "tags": [
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "daisyui-4f101a2fe1",
+    "name": "daisyUI",
+    "url": "https://daisyui.com",
+    "domain": "daisyui.com",
+    "category": "组件与区块",
+    "description": "Tailwind 插件，提供现成组件 class",
+    "useCase": "只用 Tailwind、不想写组件",
+    "tags": [
+      "UI 组件",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uiverse-6e95fda337",
+    "name": "Uiverse",
+    "url": "https://uiverse.io",
+    "domain": "uiverse.io",
+    "category": "组件与区块",
+    "description": "社区贡献的 HTML/CSS 组件，量大质参差",
+    "useCase": "找小件：按钮、卡片、loader",
+    "tags": [
+      "UI 组件",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tremor-45016a3304",
+    "name": "Tremor",
+    "url": "https://tremor.so",
+    "domain": "tremor.so",
+    "category": "组件与区块",
+    "description": "图表与仪表盘组件，Tailwind 风格",
+    "useCase": "做数据面板、后台",
+    "tags": [
+      "UI 组件",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "shadcnblocks-44d5ec5085",
+    "name": "shadcnblocks",
+    "url": "https://www.shadcnblocks.com",
+    "domain": "shadcnblocks.com",
+    "category": "组件与区块",
+    "description": "shadcn 区块与整页模板",
+    "useCase": "快速拼出页面骨架",
+    "tags": [
+      "UI 组件",
+      "模板",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tailark-e647a189c5",
+    "name": "Tailark",
+    "url": "https://tailark.com",
+    "domain": "tailark.com",
+    "category": "组件与区块",
+    "description": "Tailwind 营销页区块",
+    "useCase": "落地页分节",
+    "tags": [
+      "UI 组件",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "preline-ui-2020c00871",
+    "name": "Preline UI",
+    "url": "https://preline.co",
+    "domain": "preline.co",
+    "category": "组件与区块",
+    "description": "Tailwind 组件库，带原生 JS 交互",
+    "useCase": "不用框架的静态站也要交互组件",
+    "tags": [
+      "UI 组件",
+      "代码工具",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "untitled-ui-7c1b78e811",
+    "name": "Untitled UI",
+    "url": "https://www.untitledui.com",
+    "domain": "untitledui.com",
+    "category": "组件与区块",
+    "description": "Figma 组件库 + React 版",
+    "useCase": "设计与代码要同步维护",
+    "tags": [
+      "UI 组件",
+      "代码工具",
+      "React",
+      "Figma"
+    ],
+    "paid": true
+  },
+  {
+    "id": "neobrutalism-components-0a142cd6a7",
+    "name": "Neobrutalism components",
+    "url": "https://neobrutalism.dev",
+    "domain": "neobrutalism.dev",
+    "category": "组件与区块",
+    "description": "新粗野主义风格组件",
+    "useCase": "想要强烈视觉风格",
+    "tags": [
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "beui-8380b90100",
+    "name": "beUI",
+    "url": "https://beui.dev",
+    "domain": "beui.dev",
+    "category": "组件与区块",
+    "description": "138 个动画组件，Motion + Tailwind 4，shadcn CLI 可装",
+    "useCase": "已有 Tailwind 4 项目，要现成的动画组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "代码工具",
+      "Tailwind",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "kobra-e37c0f386d",
+    "name": "Kobra",
+    "url": "https://kobra.systems",
+    "domain": "kobra.systems",
+    "category": "组件与区块",
+    "description": "React 组件，每个状态的明暗两套都设计过",
+    "useCase": "组件的边缘状态（空、错、禁用）自己没设计好",
+    "tags": [
+      "UI 组件",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tailwind-components-8e56b4bd0a",
+    "name": "Tailwind Components",
+    "url": "https://tailwindcomponents.com",
+    "domain": "tailwindcomponents.com",
+    "category": "组件与区块",
+    "description": "社区提交的 600+ Tailwind 组件与模板",
+    "useCase": "免费找现成段，能接受质量参差",
+    "tags": [
+      "UI 组件",
+      "模板",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uiable-6303fb9bf0",
+    "name": "UIAble",
+    "url": "https://uiable.com",
+    "domain": "uiable.com",
+    "category": "组件与区块",
+    "description": "shadcn 生态的成套设计系统，从单个组件到完整界面",
+    "useCase": "要在 shadcn 基础上补页面级界面",
+    "tags": [
+      "UI 组件",
+      "设计系统",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "mapcn-4400360c8b",
+    "name": "mapcn",
+    "url": "https://mapcn.dev",
+    "domain": "mapcn.dev",
+    "category": "组件与区块",
+    "description": "地图界面组件：标记、路线、弹窗，基于 MapLibre GL",
+    "useCase": "项目里要放地图，不想自己拼 Mapbox",
+    "tags": [
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pin-ui-2d7e7f4bed",
+    "name": "Pin UI",
+    "url": "https://pinui.xyz",
+    "domain": "pinui.xyz",
+    "category": "组件与区块",
+    "description": "把 Pinterest 设计稿还原成可复制的 React 组件，含 Prompt 输入框、聊天室、日历卡",
+    "useCase": "免费开源，想要「一眼不一样」的界面",
+    "tags": [
+      "UI 组件",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "solace-ui-898788a05e",
+    "name": "Solace UI",
+    "url": "https://solaceui.com",
+    "domain": "solaceui.com",
+    "category": "组件与区块",
+    "description": "营销页区块、动效组件与整页模板，shadcn + Tailwind + Motion",
+    "useCase": "给 App 做落地页 / 官网",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "模板",
+      "移动设计",
+      "Tailwind",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "easyui-52d665f573",
+    "name": "EasyUI",
+    "url": "https://easyui.site",
+    "domain": "easyui.site",
+    "category": "组件与区块",
+    "description": "开源动效组件，React + Tailwind + Framer Motion",
+    "useCase": "给现有项目加液态开关、Gooey 菜单、霓虹边框这类小细节",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "paceui-a8b17259da",
+    "name": "PaceUI",
+    "url": "https://paceui.com",
+    "domain": "paceui.com",
+    "category": "组件与区块",
+    "description": "350+ 区块、100+ 组件、6 套模板，支持 Next.js 与 TanStack Start",
+    "useCase": "想快速出完整产品，接受一次买断",
+    "tags": [
+      "UI 组件",
+      "模板"
+    ],
+    "paid": true
+  },
+  {
+    "id": "feralui-07e6f273e2",
+    "name": "FeralUI",
+    "url": "https://feralui.dev",
+    "domain": "feralui.dev",
+    "category": "组件与区块",
+    "description": "物理驱动的趣味 React 元素：灯绳开关、抓娃娃机验证码、揉纸团便签",
+    "useCase": "要让人记住产品的彩蛋式交互",
+    "tags": [
+      "UI 组件",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "figma-community-6bd2ea55a1",
+    "name": "Figma Community",
+    "url": "https://www.figma.com/community",
+    "domain": "figma.com",
+    "category": "组件与区块",
+    "description": "Figma 社区的 UI Kit、插件与设计资源市场，多数文件可直接打开复制",
+    "useCase": "要现成 UI Kit，或找某款产品的设计文件",
+    "tags": [
+      "UI 组件",
+      "Figma"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ai-elements-e33a6a7937",
+    "name": "AI Elements",
+    "url": "https://elements.ai-sdk.dev",
+    "domain": "elements.ai-sdk.dev",
+    "category": "AI 界面",
+    "description": "Vercel 出的 AI 对话 UI 基础件",
+    "useCase": "做聊天 / agent 界面，要现成气泡、工具调用卡片",
+    "tags": [
+      "AI"
+    ],
+    "paid": false
+  },
+  {
+    "id": "prompt-kit-24859f384d",
+    "name": "prompt-kit",
+    "url": "https://prompt-kit.com",
+    "domain": "prompt-kit.com",
+    "category": "AI 界面",
+    "description": "shadcn 风格的 AI 组件集",
+    "useCase": "已有 shadcn 项目要接大模型界面",
+    "tags": [
+      "AI",
+      "UI 组件",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "assistant-ui-0d6399789c",
+    "name": "assistant-ui",
+    "url": "https://www.assistant-ui.com",
+    "domain": "assistant-ui.com",
+    "category": "AI 界面",
+    "description": "聊天前端库，接任意后端",
+    "useCase": "要一套完整对话前端，不自己拼",
+    "tags": [
+      "AI"
+    ],
+    "paid": false
+  },
+  {
+    "id": "copilotkit-fe412c5ffb",
+    "name": "CopilotKit",
+    "url": "https://www.copilotkit.ai",
+    "domain": "copilotkit.ai",
+    "category": "AI 界面",
+    "description": "把 agent 嵌进现有产品界面",
+    "useCase": "产品里要加「AI 侧边栏 / 助手」",
+    "tags": [
+      "AI"
+    ],
+    "paid": false
+  },
+  {
+    "id": "halaska-ui-f08484dc9f",
+    "name": "Halaska UI",
+    "url": "https://ui.halaska.com",
+    "domain": "ui.halaska.com",
+    "category": "AI 界面",
+    "description": "面向 AI 产品的 UI kit，77 个组件，shadcn 底座",
+    "useCase": "想让 AI 原型看起来像被设计过",
+    "tags": [
+      "AI",
+      "UI 组件",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "aicss-eec8f6ccbf",
+    "name": "AICSS",
+    "url": "https://www.aicss.dev",
+    "domain": "aicss.dev",
+    "category": "AI 界面",
+    "description": "AI 对话界面组件：思考态、工具调用、流式文本、引用，React / Vue / Svelte 三版源码",
+    "useCase": "要跨框架的 AI 对话 UI，或不想绑在 React 上",
+    "tags": [
+      "AI",
+      "UI 组件",
+      "代码工具",
+      "React",
+      "Vue",
+      "Svelte"
+    ],
+    "paid": false
+  },
+  {
+    "id": "beautiful-ui-7fb3f4ac64",
+    "name": "Beautiful UI",
+    "url": "https://www.beautifului.dev",
+    "domain": "beautifului.dev",
+    "category": "AI 界面",
+    "description": "面向 agent 界面的手写组件：对话条、思考状态、人工确认与审批",
+    "useCase": "做 AI 产品，要把「等待」和「确认」做得不粗糙",
+    "tags": [
+      "AI",
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ai-sdk-26aeb56898",
+    "name": "AI SDK",
+    "url": "https://ai-sdk.dev",
+    "domain": "ai-sdk.dev",
+    "category": "AI 界面",
+    "description": "模型调用层，不是 UI",
+    "useCase": "接模型、流式输出、工具调用",
+    "tags": [
+      "AI"
+    ],
+    "paid": false
+  },
+  {
+    "id": "openui-e5eb6ccfb0",
+    "name": "OpenUI",
+    "url": "https://www.openui.com",
+    "domain": "openui.com",
+    "category": "AI 界面",
+    "description": "生成式 UI 的开放标准",
+    "useCase": "想让模型直接吐界面结构",
+    "tags": [
+      "AI"
+    ],
+    "paid": false
+  },
+  {
+    "id": "motion-0eec48cafd",
+    "name": "Motion",
+    "url": "https://motion.dev",
+    "domain": "motion.dev",
+    "category": "动效与交互",
+    "description": "JS / React 动画库（原 Framer Motion）",
+    "useCase": "默认选它，覆盖面最广",
+    "tags": [
+      "动效",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "gsap-674f95008c",
+    "name": "GSAP",
+    "url": "https://gsap.com",
+    "domain": "gsap.com",
+    "category": "动效与交互",
+    "description": "时间线动画引擎",
+    "useCase": "复杂编排、滚动叙事",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "anime.js-a6a97a26f6",
+    "name": "Anime.js",
+    "url": "https://animejs.com",
+    "domain": "animejs.com",
+    "category": "动效与交互",
+    "description": "轻量动画引擎",
+    "useCase": "只要基础补间，不想要大依赖",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "rive-4fa81d3871",
+    "name": "Rive",
+    "url": "https://rive.app",
+    "domain": "rive.app",
+    "category": "动效与交互",
+    "description": "带状态机的交互式矢量动画",
+    "useCase": "图标 / 吉祥物要响应状态变化",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lottiefiles-61fb8c634b",
+    "name": "LottieFiles",
+    "url": "https://lottiefiles.com",
+    "domain": "lottiefiles.com",
+    "category": "动效与交互",
+    "description": "现成 Lottie 动画资源",
+    "useCase": "不想自己做动画，直接下",
+    "tags": [
+      "动效"
+    ],
+    "paid": true
+  },
+  {
+    "id": "animata-5891013161",
+    "name": "Animata",
+    "url": "https://animata.design",
+    "domain": "animata.design",
+    "category": "动效与交互",
+    "description": "开源动画组件，复制即用",
+    "useCase": "要「已写好动效」的 React 组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "transitions.dev-254ce25b77",
+    "name": "Transitions.dev",
+    "url": "https://transitions.dev",
+    "domain": "transitions.dev",
+    "category": "动效与交互",
+    "description": "UI 过渡效果集",
+    "useCase": "补弹层、抽屉、列表的过渡细节",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "emil-kowalski-0e885271a1",
+    "name": "Emil Kowalski",
+    "url": "https://emilkowal.ski",
+    "domain": "emilkowal.ski",
+    "category": "动效与交互",
+    "description": "动效工程文章与案例",
+    "useCase": "抄完效果后，想判断该不该加动效",
+    "tags": [
+      "动效",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "easing-functions-3d809930d5",
+    "name": "Easing Functions",
+    "url": "https://easings.net",
+    "domain": "easings.net",
+    "category": "动效与交互",
+    "description": "缓动函数速查表",
+    "useCase": "选缓动曲线",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cubic-bezier.com-29a23bd453",
+    "name": "cubic-bezier.com",
+    "url": "https://cubic-bezier.com",
+    "domain": "cubic-bezier.com",
+    "category": "动效与交互",
+    "description": "贝塞尔曲线调试器",
+    "useCase": "手调曲线",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "animista-9a22c54a89",
+    "name": "Animista",
+    "url": "https://animista.net",
+    "domain": "animista.net",
+    "category": "动效与交互",
+    "description": "CSS 动画片段生成",
+    "useCase": "要一段现成 CSS keyframes",
+    "tags": [
+      "动效",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "scroll-driven-animations-534f37e8b2",
+    "name": "Scroll-driven Animations",
+    "url": "https://scroll-driven-animations.style",
+    "domain": "scroll-driven-animations.style",
+    "category": "动效与交互",
+    "description": "滚动驱动动画示例集",
+    "useCase": "做滚动叙事",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "autoanimate-8bafe4265d",
+    "name": "AutoAnimate",
+    "url": "https://auto-animate.formkit.com",
+    "domain": "auto-animate.formkit.com",
+    "category": "动效与交互",
+    "description": "一行代码给列表加动画",
+    "useCase": "列表增删的过渡",
+    "tags": [
+      "动效",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "react-spring-3e4642bbf3",
+    "name": "react-spring",
+    "url": "https://react-spring.dev",
+    "domain": "react-spring.dev",
+    "category": "动效与交互",
+    "description": "弹簧物理动画",
+    "useCase": "要自然的物理手感",
+    "tags": [
+      "动效",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "libraries.dev-34c814dd49",
+    "name": "Libraries.dev",
+    "url": "https://libraries.dev",
+    "domain": "libraries.dev",
+    "category": "动效与交互",
+    "description": "Beam / Orb / Gooey / Metal / Image 五个视觉效果库，npm 安装",
+    "useCase": "要现成视觉特效，不想自己写 shader",
+    "tags": [
+      "动效",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fancy-components-660583a3a6",
+    "name": "Fancy Components",
+    "url": "https://www.fancycomponents.dev",
+    "domain": "fancycomponents.dev",
+    "category": "动效与交互",
+    "description": "免费开源的 React 动效组件，带点恶趣味的小交互",
+    "useCase": "落地页要加一点意外感",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "motion-primitives-e6b6511c1d",
+    "name": "Motion Primitives",
+    "url": "https://motion-primitives.com",
+    "domain": "motion-primitives.com",
+    "category": "动效与交互",
+    "description": "开源动画 UI kit，React / Next.js 直接用",
+    "useCase": "要现成的动画组件，不想从 motion 原语写起",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "react-bits-dd2dddf105",
+    "name": "React Bits",
+    "url": "https://reactbits.dev",
+    "domain": "reactbits.dev",
+    "category": "动效与交互",
+    "description": "开源动画 React 组件与背景，可复制源码或 CLI 装",
+    "useCase": "要现成的动画组件，又想自己掌握源码",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "图片素材",
+      "代码工具",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vue-bits-826a48605b",
+    "name": "Vue Bits",
+    "url": "https://vue-bits.dev",
+    "domain": "vue-bits.dev",
+    "category": "动效与交互",
+    "description": "React Bits 的 Vue 版，开源动画交互组件",
+    "useCase": "Vue 项目要动画组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React",
+      "Vue"
+    ],
+    "paid": false
+  },
+  {
+    "id": "svelte-bits-c8aa193d4e",
+    "name": "Svelte Bits",
+    "url": "https://sveltebits.xyz",
+    "domain": "sveltebits.xyz",
+    "category": "动效与交互",
+    "description": "React Bits 同系列的 Svelte 版动画组件",
+    "useCase": "Svelte 项目要动画组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "React",
+      "Svelte"
+    ],
+    "paid": false
+  },
+  {
+    "id": "annnimate-c6e036fa12",
+    "name": "Annnimate",
+    "url": "https://annnimate.com",
+    "domain": "annnimate.com",
+    "category": "动效与交互",
+    "description": "React / Vue 的 GSAP 动效组件，按品牌项目标准打磨",
+    "useCase": "要生产级 GSAP 组件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "品牌",
+      "React",
+      "Vue"
+    ],
+    "paid": false
+  },
+  {
+    "id": "atomicmotion-8ce672700e",
+    "name": "AtomicMotion",
+    "url": "https://atomicmotion.dev",
+    "domain": "atomicmotion.dev",
+    "category": "动效与交互",
+    "description": "设计师与前端的表现力界面与交互设计库",
+    "useCase": "找表现力交互的参考",
+    "tags": [
+      "动效",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lenis-10ffc7b729",
+    "name": "Lenis",
+    "url": "https://lenis.dev",
+    "domain": "lenis.dev",
+    "category": "动效与交互",
+    "description": "轻量平滑滚动库，JS / React / Vue 通用",
+    "useCase": "要丝滑滚动",
+    "tags": [
+      "动效",
+      "React",
+      "Vue"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vanta.js-47421482dd",
+    "name": "Vanta.js",
+    "url": "https://www.vantajs.com",
+    "domain": "vantajs.com",
+    "category": "动效与交互",
+    "description": "3D / WebGL 动态背景，几行代码接入",
+    "useCase": "首屏要动态背景",
+    "tags": [
+      "动效",
+      "图片素材",
+      "3D",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "microkit-ui-dee15860bd",
+    "name": "MicroKit UI",
+    "url": "https://microkit.co",
+    "domain": "microkit.co",
+    "category": "动效与交互",
+    "description": "49 个可复制的微交互：动效按钮、悬停、选项卡、输入框",
+    "useCase": "想让常见控件的反馈变细腻",
+    "tags": [
+      "动效",
+      "UI 组件"
+    ],
+    "paid": false
+  },
+  {
+    "id": "liquid-glass-2c46dceb52",
+    "name": "Liquid Glass",
+    "url": "https://glass.samasante.com",
+    "domain": "glass.samasante.com",
+    "category": "动效与交互",
+    "description": "Apple 液态玻璃效果，折射真实 DOM",
+    "useCase": "要做玻璃拟态，又不想用假背景图",
+    "tags": [
+      "动效",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "css-text-effects-67dc0fc15c",
+    "name": "CSS Text Effects",
+    "url": "https://text-effects.colorion.co",
+    "domain": "text-effects.colorion.co",
+    "category": "动效与交互",
+    "description": "99 个纯 CSS 文字效果：故障、霓虹、渐变、打字机、3D",
+    "useCase": "标题要动起来，且不想引 JS",
+    "tags": [
+      "动效",
+      "配色",
+      "3D",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "circle-loaders-60080ff29b",
+    "name": "Circle Loaders",
+    "url": "https://circleloaders.dominikakissi.com",
+    "domain": "circleloaders.dominikakissi.com",
+    "category": "动效与交互",
+    "description": "24 个细线圆形加载动画，SVG 可单独取",
+    "useCase": "等待状态的加载动画不想用默认转圈",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "design-spells-9a35703d4f",
+    "name": "Design Spells",
+    "url": "https://designspells.com",
+    "domain": "designspells.com",
+    "category": "动效与交互",
+    "description": "收录网站上容易被忽略的微小交互细节，按细节类型归档",
+    "useCase": "想找非常规的微交互点子，补翻页、悬停这类小体验",
+    "tags": [
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cue-design-ea511d360d",
+    "name": "Cue Design",
+    "url": "https://www.cuedesign.space",
+    "domain": "cuedesign.space",
+    "category": "动效与交互",
+    "description": "人工挑的 Awwwards 级动效组件与 hero 流转，每个组件附一段可直接交给 Cursor / v0 / Claude 的 AI prompt",
+    "useCase": "要让 AI 照着一整块高水准动效做，接受一次买断",
+    "tags": [
+      "AI",
+      "动效",
+      "UI 组件"
+    ],
+    "paid": true
+  },
+  {
+    "id": "rare-ui-73215442ed",
+    "name": "Rare UI",
+    "url": "https://www.rareui.com",
+    "domain": "rareui.com",
+    "category": "动效与交互",
+    "description": "免费开源的少见动效 React 组件注册表，Motion + Tailwind，shadcn CLI 一行装",
+    "useCase": "要毛玻璃、流体光球这类不常见的动效件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "代码工具",
+      "开源",
+      "React",
+      "Tailwind",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "interior.dev-b97e29e1cb",
+    "name": "interior.dev",
+    "url": "https://www.interior.dev",
+    "domain": "interior.dev",
+    "category": "动效与交互",
+    "description": "54 个 MIT 协议的 React 微交互组件，专攻点击之后的那半秒",
+    "useCase": "按钮、长按删除、滑块这类控件的反馈不够细腻",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "aligncanvas-5738c41538",
+    "name": "AlignCanvas",
+    "url": "https://aligncanvas.com",
+    "domain": "aligncanvas.com",
+    "category": "动效与交互",
+    "description": "把图片转成 3D 卡片轮播动效，104 个模板，可调速度、弯曲、阴影并导出 MP4/GIF",
+    "useCase": "要一段卡片动效演示，但不想开 AE",
+    "tags": [
+      "动效",
+      "图片素材",
+      "3D",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "animos-9c54c9d682",
+    "name": "animos",
+    "url": "https://animos.app",
+    "domain": "animos.app",
+    "category": "动效与交互",
+    "description": "作品展示用的动画模板，浏览器内替换素材后导出 MP4/WebM",
+    "useCase": "作品集或案例视频要一层动效包装",
+    "tags": [
+      "动效",
+      "设计灵感",
+      "图片素材",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "mg-styles-15-77544556aa",
+    "name": "MG-Styles-15",
+    "url": "https://github.com/Vincentwei1021/mg-styles-15",
+    "domain": "github.com",
+    "category": "动效与交互",
+    "description": "15 种 MG 动效风格，每种配 10 秒成片、完整提示词与源码",
+    "useCase": "要让 agent 照某一种动效风格做短片",
+    "tags": [
+      "AI",
+      "动效"
+    ],
+    "paid": false
+  },
+  {
+    "id": "huashu-art-motion-1f96d0661c",
+    "name": "huashu-art-motion",
+    "url": "https://github.com/alchaincyf/huashu-art-motion",
+    "domain": "github.com",
+    "category": "动效与交互",
+    "description": "艺术动画 skill：35 种艺术风格配方、9 种解说语法，用代码渲染画面与配乐",
+    "useCase": "做艺术短片，或给科普、课程配解说动画",
+    "tags": [
+      "动效",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "radix-colors-7c7e77b064",
+    "name": "Radix Colors",
+    "url": "https://www.radix-ui.com/colors",
+    "domain": "radix-ui.com",
+    "category": "配色",
+    "description": "成色阶的调色板，自带暗色与无障碍档位",
+    "useCase": "要一整套能直接用的语义色",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tailwind-colors-491a3211c8",
+    "name": "Tailwind Colors",
+    "url": "https://tailwindcss.com/docs/colors",
+    "domain": "tailwindcss.com",
+    "category": "配色",
+    "description": "Tailwind 默认色板",
+    "useCase": "不想选色，用默认",
+    "tags": [
+      "配色",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uicolors.app-8217572a8f",
+    "name": "uicolors.app",
+    "url": "https://uicolors.app",
+    "domain": "uicolors.app",
+    "category": "配色",
+    "description": "给一个主色，生成整套 Tailwind 色阶",
+    "useCase": "有品牌色要扩成色阶",
+    "tags": [
+      "配色",
+      "移动设计",
+      "品牌",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "oklch-picker-24a12b971a",
+    "name": "OKLCH Picker",
+    "url": "https://oklch.com",
+    "domain": "oklch.com",
+    "category": "配色",
+    "description": "OKLCH 取色与转换",
+    "useCase": "要感知均匀地调亮暗",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "realtime-colors-0c098cc28f",
+    "name": "Realtime Colors",
+    "url": "https://realtimecolors.com",
+    "domain": "realtimecolors.com",
+    "category": "配色",
+    "description": "把配色实时套到示例界面上",
+    "useCase": "验证配色在真实排版里好不好看",
+    "tags": [
+      "配色",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "huemint-80d6947bd8",
+    "name": "Huemint",
+    "url": "https://huemint.com",
+    "domain": "huemint.com",
+    "category": "配色",
+    "description": "机器学习生成品牌配色",
+    "useCase": "没有方向，要几个可选方案",
+    "tags": [
+      "AI",
+      "配色",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "color-hunt-d8c219d758",
+    "name": "Color Hunt",
+    "url": "https://colorhunt.co",
+    "domain": "colorhunt.co",
+    "category": "配色",
+    "description": "现成色板合集",
+    "useCase": "快速挑一组顺眼的",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "coolors-28db7169d6",
+    "name": "Coolors",
+    "url": "https://coolors.co",
+    "domain": "coolors.co",
+    "category": "配色",
+    "description": "现成色板合集",
+    "useCase": "快速挑一组顺眼的",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "happy-hues-4522d40afd",
+    "name": "Happy Hues",
+    "url": "https://happyhues.co",
+    "domain": "happyhues.co",
+    "category": "配色",
+    "description": "带场景说明的配色示例",
+    "useCase": "想知道每个颜色该用在哪",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "color.review-d81ffde081",
+    "name": "Color.review",
+    "url": "https://color.review",
+    "domain": "color.review",
+    "category": "配色",
+    "description": "对比度与可读性检查",
+    "useCase": "检查文字在背景上是否可读",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "whocanuse-9f8540ff54",
+    "name": "WhoCanUse",
+    "url": "https://www.whocanuse.com",
+    "domain": "whocanuse.com",
+    "category": "配色",
+    "description": "对比度与可读性检查",
+    "useCase": "检查文字在背景上是否可读",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "brandcolors-6b048ba842",
+    "name": "BrandColors",
+    "url": "https://brandcolors.net",
+    "domain": "brandcolors.net",
+    "category": "配色",
+    "description": "品牌官方色值",
+    "useCase": "页面上要出现第三方品牌色",
+    "tags": [
+      "配色",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "colorffy-d132224856",
+    "name": "Colorffy",
+    "url": "https://colorffy.com",
+    "domain": "colorffy.com",
+    "category": "配色",
+    "description": "色板、渐变、主题生成",
+    "useCase": "要渐变或成套主题",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-a3552dfa51",
+    "name": "配色卡",
+    "url": "https://www.peiseka.com",
+    "domain": "peiseka.com",
+    "category": "配色",
+    "description": "中文配色方案库，含渐变色卡与拼豆色卡",
+    "useCase": "想按中文语境找成套配色",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "css-gradient-31610406ca",
+    "name": "CSS Gradient",
+    "url": "https://cssgradient.io",
+    "domain": "cssgradient.io",
+    "category": "配色",
+    "description": "渐变生成与现成渐变",
+    "useCase": "要背景渐变",
+    "tags": [
+      "配色",
+      "图片素材",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uigradients-ce00f480f5",
+    "name": "uiGradients",
+    "url": "https://uigradients.com",
+    "domain": "uigradients.com",
+    "category": "配色",
+    "description": "渐变生成与现成渐变",
+    "useCase": "要背景渐变",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "super-designer-a78da119d0",
+    "name": "Super Designer",
+    "url": "https://superdesigner.co",
+    "domain": "superdesigner.co",
+    "category": "配色",
+    "description": "一堆小工具：渐变、阴影、图案、形状",
+    "useCase": "零散视觉元素的速成",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "gradient-buttons-c04a224d9f",
+    "name": "Gradient Buttons",
+    "url": "https://gradientbuttons.colorion.co",
+    "domain": "gradientbuttons.colorion.co",
+    "category": "配色",
+    "description": "数百个 CSS 渐变按钮，一键复制",
+    "useCase": "按钮要有渐变，配色直接抄",
+    "tags": [
+      "UI 组件",
+      "配色",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "adobe-color-de781cbe9a",
+    "name": "Adobe Color",
+    "url": "https://color.adobe.com",
+    "domain": "color.adobe.com",
+    "category": "配色",
+    "description": "从一张图提取 5 个颜色，生成与探索主题色板",
+    "useCase": "有参考图，要抄它的配色",
+    "tags": [
+      "设计灵感",
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-b939691545",
+    "name": "中国色",
+    "url": "https://zhongguose.com",
+    "domain": "zhongguose.com",
+    "category": "配色",
+    "description": "中国传统色库，每个颜色带名字与 HEX / CMYK 值",
+    "useCase": "国风、茶饮、文创项目定色",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "khroma-0c4381cee0",
+    "name": "Khroma",
+    "url": "https://www.khroma.co",
+    "domain": "khroma.co",
+    "category": "配色",
+    "description": "先喂它 50 个喜欢的颜色，再按你的口味生成配色",
+    "useCase": "现成色板挑不出来，想让工具学自己",
+    "tags": [
+      "配色"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tweakcn-5dcbaa01ff",
+    "name": "tweakcn",
+    "url": "https://tweakcn.com",
+    "domain": "tweakcn.com",
+    "category": "配色",
+    "description": "shadcn/ui 主题可视化编辑器，调完实时输出主题 CSS",
+    "useCase": "要快速试一套 shadcn 配色与圆角",
+    "tags": [
+      "配色",
+      "代码工具",
+      "shadcn/ui"
+    ],
+    "paid": false
+  },
+  {
+    "id": "google-fonts-92a457b294",
+    "name": "Google Fonts",
+    "url": "https://fonts.google.com",
+    "domain": "fonts.google.com",
+    "category": "字体与排版",
+    "description": "免费字体库",
+    "useCase": "默认来源",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fontshare-d086651e60",
+    "name": "Fontshare",
+    "url": "https://fontshare.com",
+    "domain": "fontshare.com",
+    "category": "字体与排版",
+    "description": "免费商用字体，质量高于平均",
+    "useCase": "Google Fonts 挑不出满意的",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "bunny-fonts-2d4d9c6cac",
+    "name": "Bunny Fonts",
+    "url": "https://fonts.bunny.net",
+    "domain": "fonts.bunny.net",
+    "category": "字体与排版",
+    "description": "Google Fonts 的隐私友好镜像",
+    "useCase": "不想被 Google 追踪",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fontsource-c3b8f090d5",
+    "name": "Fontsource",
+    "url": "https://fontsource.org",
+    "domain": "fontsource.org",
+    "category": "字体与排版",
+    "description": "自托管字体，npm 安装",
+    "useCase": "要自托管、不能引外链",
+    "tags": [
+      "字体排版",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fontpair-bb89968e83",
+    "name": "Fontpair",
+    "url": "https://www.fontpair.co",
+    "domain": "fontpair.co",
+    "category": "字体与排版",
+    "description": "字体搭配推荐",
+    "useCase": "标题和正文怎么配",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fontjoy-cfd68c7171",
+    "name": "Fontjoy",
+    "url": "https://fontjoy.com",
+    "domain": "fontjoy.com",
+    "category": "字体与排版",
+    "description": "字体搭配推荐",
+    "useCase": "标题和正文怎么配",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "typescale-fcc8d080ea",
+    "name": "Typescale",
+    "url": "https://typescale.com",
+    "domain": "typescale.com",
+    "category": "字体与排版",
+    "description": "字号阶梯生成，输出 CSS 变量",
+    "useCase": "定标题到正文的比例",
+    "tags": [
+      "字体排版",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fluid-type-scale-a4d805782a",
+    "name": "Fluid Type Scale",
+    "url": "https://fluid-type-scale.com",
+    "domain": "fluid-type-scale.com",
+    "category": "字体与排版",
+    "description": "字号阶梯生成，输出 CSS 变量",
+    "useCase": "定标题到正文的比例",
+    "tags": [
+      "字体排版",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "modern-font-stacks-250a944ecc",
+    "name": "Modern Font Stacks",
+    "url": "https://modernfontstacks.com",
+    "domain": "modernfontstacks.com",
+    "category": "字体与排版",
+    "description": "按字体分类整理的系统字体栈",
+    "useCase": "不想加载网络字体",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "v-fonts-cabc4d3160",
+    "name": "v-fonts",
+    "url": "https://v-fonts.com",
+    "domain": "v-fonts.com",
+    "category": "字体与排版",
+    "description": "可变字体预览",
+    "useCase": "要可变字体做粗细 / 宽度响应",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "practical-typography-729dac603e",
+    "name": "Practical Typography",
+    "url": "https://practicaltypography.com",
+    "domain": "practicaltypography.com",
+    "category": "字体与排版",
+    "description": "排版基础读物",
+    "useCase": "排版总觉得不对，找原因",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "typewolf-2c393ced34",
+    "name": "Typewolf",
+    "url": "https://www.typewolf.com",
+    "domain": "typewolf.com",
+    "category": "字体与排版",
+    "description": "真实网站用字体案例",
+    "useCase": "看别人怎么落地",
+    "tags": [
+      "设计灵感",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fonts-in-use-a090333a58",
+    "name": "Fonts In Use",
+    "url": "https://fontsinuse.com",
+    "domain": "fontsinuse.com",
+    "category": "字体与排版",
+    "description": "按字体、格式、主题索引的真实排版案例档案",
+    "useCase": "研究字体搭配和实际用法",
+    "tags": [
+      "设计灵感",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "font-squirrel-2734c840b3",
+    "name": "Font Squirrel",
+    "url": "https://www.fontsquirrel.com",
+    "domain": "fontsquirrel.com",
+    "category": "字体与排版",
+    "description": "老牌免费字体站，带授权说明",
+    "useCase": "要确认商用授权",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "font-in-logo-d6b00038bc",
+    "name": "Font In Logo",
+    "url": "https://www.fontinlogo.com",
+    "domain": "fontinlogo.com",
+    "category": "字体与排版",
+    "description": "查 Nike、Tesla、Chanel 等知名品牌 Logo 用的是哪款字体",
+    "useCase": "做品牌字体调研，先看大牌怎么选",
+    "tags": [
+      "字体排版",
+      "图片素材",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "craft-supply-co-f16ddc4283",
+    "name": "Craft Supply Co",
+    "url": "https://craftsupply.co",
+    "domain": "craftsupply.co",
+    "category": "字体与排版",
+    "description": "字体工作室，主打美式复古盖章、磨损做旧的 Display 字体",
+    "useCase": "海报要印章或做旧质感的英文标题",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": true
+  },
+  {
+    "id": "site-07c5b409d9",
+    "name": "字体天下",
+    "url": "https://www.fonts.net.cn",
+    "domain": "fonts.net.cn",
+    "category": "字体与排版",
+    "description": "中英文字体免费下载与在线预览，按风格、字重、授权筛选",
+    "useCase": "找中文字体，先看预览再决定下载",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-255a784dd6",
+    "name": "字体家",
+    "url": "https://www.zitijia.com",
+    "domain": "zitijia.com",
+    "category": "字体与排版",
+    "description": "中文书法与手写字体站，免费与收费字体混排",
+    "useCase": "标题要书法、手写方向的中文字形",
+    "tags": [
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-9ff88565d1",
+    "name": "字体传奇",
+    "url": "https://www.ziticq.com",
+    "domain": "ziticq.com",
+    "category": "字体与排版",
+    "description": "字体下载站，另有造字素材、字形拼字与设计教程",
+    "useCase": "要字体设计素材，不只下载现成字",
+    "tags": [
+      "字体排版",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "100font-31e95637b6",
+    "name": "100font",
+    "url": "https://www.100font.com",
+    "domain": "100font.com",
+    "category": "字体与排版",
+    "description": "免费商用字体大全，按授权协议（OFL / CC0 / Apache 等）分类",
+    "useCase": "商业项目要先确认字体能不能商用",
+    "tags": [
+      "字体排版",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-7695fedb2d",
+    "name": "造字工房",
+    "url": "https://www.makefont.com",
+    "domain": "makefont.com",
+    "category": "字体与排版",
+    "description": "中文字库厂商，出品牌字体与整套字体案例",
+    "useCase": "中文排版要一款有性格的正文字",
+    "tags": [
+      "设计灵感",
+      "字体排版",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lucide-a7582b0446",
+    "name": "Lucide",
+    "url": "https://lucide.dev",
+    "domain": "lucide.dev",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "线条图标，React 包开箱能用",
+    "useCase": "默认图标来源",
+    "tags": [
+      "图片素材",
+      "3D",
+      "代码工具",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "phosphor-icons-c5846c9fac",
+    "name": "Phosphor Icons",
+    "url": "https://phosphoricons.com",
+    "domain": "phosphoricons.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "多字重图标族",
+    "useCase": "需要粗细多档",
+    "tags": [
+      "字体排版",
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "heroicons-fa319ffeb7",
+    "name": "Heroicons",
+    "url": "https://heroicons.com",
+    "domain": "heroicons.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "Tailwind 团队出品，两套风格",
+    "useCase": "与 Tailwind 项目搭配",
+    "tags": [
+      "图片素材",
+      "3D",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tabler-icons-809a11bdad",
+    "name": "Tabler Icons",
+    "url": "https://tabler.io/icons",
+    "domain": "tabler.io",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "6000+ 免费矢量图标",
+    "useCase": "需要冷门图标",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "iconoir-e7a3632f84",
+    "name": "Iconoir",
+    "url": "https://iconoir.com",
+    "domain": "iconoir.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费开源图标库，出 SVG、字体、React、Flutter 格式",
+    "useCase": "要免费成套图标且需要多种格式",
+    "tags": [
+      "字体排版",
+      "图片素材",
+      "3D",
+      "开源",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "iconsax-ef948175c6",
+    "name": "Iconsax",
+    "url": "https://iconsax.io",
+    "domain": "iconsax.io",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "多风格图标库，App 与小程序常见风格",
+    "useCase": "App / 小程序要成套图标",
+    "tags": [
+      "图片素材",
+      "3D",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "hugeicons-55001458f8",
+    "name": "Hugeicons",
+    "url": "https://hugeicons.com",
+    "domain": "hugeicons.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "6 万+ 图标，免费与付费两档",
+    "useCase": "上面几套都没有的冷门图标",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "nucleo-d051d1f409",
+    "name": "Nucleo",
+    "url": "https://nucleoapp.com",
+    "domain": "nucleoapp.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "图标库与图标管理工具",
+    "useCase": "设计系统要长期管理与导出图标",
+    "tags": [
+      "设计系统",
+      "图片素材",
+      "3D"
+    ],
+    "paid": true
+  },
+  {
+    "id": "remix-icon-d3981ecd5b",
+    "name": "Remix Icon",
+    "url": "https://remixicon.com",
+    "domain": "remixicon.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "开源图标库",
+    "useCase": "备选",
+    "tags": [
+      "图片素材",
+      "3D",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "iconify-b9b2d2b2e7",
+    "name": "Iconify",
+    "url": "https://iconify.design",
+    "domain": "iconify.design",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "聚合 200+ 图标集，一个接口全查",
+    "useCase": "记不清图标在哪个库",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "svgl-f11a2a3818",
+    "name": "SVGL",
+    "url": "https://svgl.app",
+    "domain": "svgl.app",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "品牌 logo，SVG 格式",
+    "useCase": "页面上要放第三方 logo",
+    "tags": [
+      "图片素材",
+      "3D",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "simple-icons-4974fdc0e2",
+    "name": "Simple Icons",
+    "url": "https://simpleicons.org",
+    "domain": "simpleicons.org",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "品牌图标及其官方色值",
+    "useCase": "要品牌色配套",
+    "tags": [
+      "图片素材",
+      "3D",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "undraw-921e6465b9",
+    "name": "unDraw",
+    "url": "https://undraw.co",
+    "domain": "undraw.co",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "开源插画，可改主色",
+    "useCase": "空状态、引导页配图",
+    "tags": [
+      "图片素材",
+      "3D",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "storyset-f87c852a05",
+    "name": "Storyset",
+    "url": "https://storyset.com",
+    "domain": "storyset.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "可自定义可动画的插画",
+    "useCase": "需要成套风格插画",
+    "tags": [
+      "动效",
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "blush-31a1808c02",
+    "name": "Blush",
+    "url": "https://blush.design",
+    "domain": "blush.design",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "插画合集，含可编辑素材",
+    "useCase": "要更有设计感的插画",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "spline-cf201dfc9a",
+    "name": "Spline",
+    "url": "https://spline.design",
+    "domain": "spline.design",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "浏览器里做 3D",
+    "useCase": "要 3D 场景或物体",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": true
+  },
+  {
+    "id": "dicebear-90680787d4",
+    "name": "DiceBear",
+    "url": "https://www.dicebear.com",
+    "domain": "dicebear.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "程序化生成头像",
+    "useCase": "演示数据要头像",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "boring-avatars-c7cffaf02a",
+    "name": "Boring Avatars",
+    "url": "https://boringavatars.com",
+    "domain": "boringavatars.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "程序化生成头像",
+    "useCase": "演示数据要头像",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "unsplash-186e99992a",
+    "name": "Unsplash",
+    "url": "https://unsplash.com",
+    "domain": "unsplash.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费图库",
+    "useCase": "要找实拍图",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pexels-5026ef42e1",
+    "name": "Pexels",
+    "url": "https://www.pexels.com",
+    "domain": "pexels.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费图库",
+    "useCase": "要找实拍图",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "freepik-fcca73d1a8",
+    "name": "Freepik",
+    "url": "https://www.freepik.com",
+    "domain": "freepik.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "矢量、PSD、图标、模板素材，免费区需署名",
+    "useCase": "找不到合适素材，先来搜一遍",
+    "tags": [
+      "图片素材",
+      "3D",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "mockup-world-f5943117b3",
+    "name": "Mockup World",
+    "url": "https://www.mockupworld.co",
+    "domain": "mockupworld.co",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费 PSD 样机合集",
+    "useCase": "做品牌展示、包装效果图",
+    "tags": [
+      "图片素材",
+      "3D",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lorem-picsum-07c18bfad3",
+    "name": "Lorem Picsum",
+    "url": "https://picsum.photos",
+    "domain": "picsum.photos",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "占位图 API",
+    "useCase": "布局阶段填图",
+    "tags": [
+      "图片素材",
+      "3D",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ambientcg-8bed0083f1",
+    "name": "ambientCG",
+    "url": "https://ambientcg.com",
+    "domain": "ambientcg.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费纹理、HDRI、模型",
+    "useCase": "3D 或材质贴图",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "kitbitz-b27f9c5a9d",
+    "name": "Kitbitz",
+    "url": "https://kitbitz.art",
+    "domain": "kitbitz.art",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "2000+ 免费手绘插画，SVG / PNG / Figma 组件",
+    "useCase": "空状态和引导页要手绘风配图",
+    "tags": [
+      "UI 组件",
+      "图片素材",
+      "3D",
+      "Figma"
+    ],
+    "paid": false
+  },
+  {
+    "id": "3dicons-2a85d16f67",
+    "name": "3dicons",
+    "url": "https://3dicons.co",
+    "domain": "3dicons.co",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "1440+ 开源 3D 图标，免署名商用",
+    "useCase": "产品展示页要 3D 图标",
+    "tags": [
+      "图片素材",
+      "3D",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "isocons-bedded5845",
+    "name": "Isocons",
+    "url": "https://isocons.app",
+    "domain": "isocons.app",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "等距 / 3D 感图标集",
+    "useCase": "视觉型页面要 3D 图标",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "moving-icons-a00079e773",
+    "name": "Moving Icons",
+    "url": "https://movingicons.dev",
+    "domain": "movingicons.dev",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "动态图标库",
+    "useCase": "微交互要动起来的图标",
+    "tags": [
+      "动效",
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lucide-animated-bc06a03047",
+    "name": "Lucide Animated",
+    "url": "https://lucide-animated.com",
+    "domain": "lucide-animated.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "Lucide 风格的 React 动画图标",
+    "useCase": "已经在用 Lucide，又要动画版",
+    "tags": [
+      "动效",
+      "图片素材",
+      "3D",
+      "代码工具",
+      "React"
+    ],
+    "paid": false
+  },
+  {
+    "id": "iconly-8ea93499c2",
+    "name": "Iconly",
+    "url": "https://iconly.design",
+    "domain": "iconly.design",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "2400+ App、游戏、网页图标灵感库，按分类、风格、颜色筛选",
+    "useCase": "定 App 图标风格，要看同类的成套做法",
+    "tags": [
+      "设计灵感",
+      "配色",
+      "图片素材",
+      "3D",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ikonik-e6e2f0690e",
+    "name": "Ikonik",
+    "url": "https://ikonik.modulify.ai",
+    "domain": "ikonik.modulify.ai",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "45 个开源项目汇总的 5 万+ 图标，内置 SVG 编辑器，可复制即用",
+    "useCase": "要免费开源图标，还想在浏览器里微调",
+    "tags": [
+      "图片素材",
+      "3D",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "logo-to-use-4a2d86e33e",
+    "name": "Logo To Use",
+    "url": "https://logotouse.com",
+    "domain": "logotouse.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "高质量公司 Logo 合集，Figma 可编辑，含彩色版与无文字版",
+    "useCase": "做 mockup、模板需要现成的品牌 Logo 素材",
+    "tags": [
+      "图片素材",
+      "3D",
+      "模板",
+      "品牌",
+      "Figma"
+    ],
+    "paid": false
+  },
+  {
+    "id": "flaticon-99c083118f",
+    "name": "Flaticon",
+    "url": "https://www.flaticon.com",
+    "domain": "flaticon.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "图标资源库，可按免费商用筛版本",
+    "useCase": "要现成的图标文件，不在乎矢量源是否成套",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "font-awesome-0d4c5a11c3",
+    "name": "Font Awesome",
+    "url": "https://fontawesome.com",
+    "domain": "fontawesome.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "图标库与工具集，免费档覆盖常见界面与品牌图标",
+    "useCase": "项目已经在用 Font Awesome，要补图标",
+    "tags": [
+      "字体排版",
+      "图片素材",
+      "3D",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pixabay-903358e8fd",
+    "name": "Pixabay",
+    "url": "https://pixabay.com",
+    "domain": "pixabay.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "免费可商用的图片、矢量、插画素材库，无需标注来源",
+    "useCase": "要素材又不想承担版权风险",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "rough.js-26cb96fb5c",
+    "name": "Rough.js",
+    "url": "https://roughjs.com",
+    "domain": "roughjs.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "生成手绘草图风格的 SVG 线条、形状与填充",
+    "useCase": "图形要手绘感：流程图、批注、空状态插画",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "markdown-badges-39890cc026",
+    "name": "Markdown Badges",
+    "url": "https://github.com/Ileriayo/markdown-badges",
+    "domain": "github.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "Markdown 徽章素材合集，覆盖技术栈、平台与状态",
+    "useCase": "README 或页面要一排标签徽章",
+    "tags": [
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-b04767508c",
+    "name": "花瓣网",
+    "url": "https://huaban.com",
+    "domain": "huaban.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "国内图片灵感采集站，看到喜欢的图可一键采进画板",
+    "useCase": "项目前期建 moodboard，收配色、材质与构图",
+    "tags": [
+      "设计灵感",
+      "配色",
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pinterest-194ed06b06",
+    "name": "Pinterest",
+    "url": "https://www.pinterest.com",
+    "domain": "pinterest.com",
+    "category": "图标 / 插画 / 图片 / 3D",
+    "description": "全球灵感瀑布流，按关键词搜图并建画板",
+    "useCase": "前期找氛围、配色与材质，比通用搜图快",
+    "tags": [
+      "设计灵感",
+      "配色",
+      "图片素材",
+      "3D"
+    ],
+    "paid": false
+  },
+  {
+    "id": "hero-patterns-e20ec746e5",
+    "name": "Hero Patterns",
+    "url": "https://heropatterns.com",
+    "domain": "heropatterns.com",
+    "category": "背景与纹理",
+    "description": "可调色的 SVG 重复图案",
+    "useCase": "区块太素，要加一层底纹",
+    "tags": [
+      "UI 组件",
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "magicpattern-618b499e62",
+    "name": "MagicPattern",
+    "url": "https://www.magicpattern.design",
+    "domain": "magicpattern.design",
+    "category": "背景与纹理",
+    "description": "背景、图案、渐变工具集",
+    "useCase": "要成组视觉元素",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "patternpad-10d6bbc6eb",
+    "name": "PatternPad",
+    "url": "https://patternpad.com",
+    "domain": "patternpad.com",
+    "category": "背景与纹理",
+    "description": "参数化图案生成",
+    "useCase": "要海报 / 封面级图案",
+    "tags": [
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "css-pattern-c95417929e",
+    "name": "CSS Pattern",
+    "url": "https://css-pattern.com",
+    "domain": "css-pattern.com",
+    "category": "背景与纹理",
+    "description": "纯 CSS 渐变画的图案",
+    "useCase": "不想引图片资源",
+    "tags": [
+      "配色",
+      "图片素材",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "haikei-4f1e0ad15f",
+    "name": "Haikei",
+    "url": "https://haikei.app",
+    "domain": "haikei.app",
+    "category": "背景与纹理",
+    "description": "SVG 背景生成：波浪、模糊、网格",
+    "useCase": "要一段 SVG 直接贴进代码",
+    "tags": [
+      "图片素材",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "fffuel-e8f0ddc73a",
+    "name": "fffuel",
+    "url": "https://fffuel.co",
+    "domain": "fffuel.co",
+    "category": "背景与纹理",
+    "description": "一堆 SVG 生成器，覆盖渐变 / 噪声 / 形状",
+    "useCase": "上面没有的类型",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "svg-backgrounds-4b4319252b",
+    "name": "SVG Backgrounds",
+    "url": "https://svgbackgrounds.com",
+    "domain": "svgbackgrounds.com",
+    "category": "背景与纹理",
+    "description": "现成 SVG 背景合集",
+    "useCase": "直接下现成的",
+    "tags": [
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "backgrounds-supply-fb144858d3",
+    "name": "Backgrounds Supply",
+    "url": "https://www.backgrounds.supply",
+    "domain": "backgrounds.supply",
+    "category": "背景与纹理",
+    "description": "手工与 AI 生成的背景图、渐变与壁纸素材合集",
+    "useCase": "页面缺一层现成背景，不想自己做纹理",
+    "tags": [
+      "AI",
+      "配色",
+      "图片素材"
+    ],
+    "paid": true
+  },
+  {
+    "id": "bgjar-c15dcd1175",
+    "name": "BGJar",
+    "url": "https://bgjar.com",
+    "domain": "bgjar.com",
+    "category": "背景与纹理",
+    "description": "免费 SVG 背景图案生成器，调色、调密度后导出",
+    "useCase": "要一层可无限缩放的背景纹理",
+    "tags": [
+      "配色",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "mobbin-45d698f630",
+    "name": "Mobbin",
+    "url": "https://mobbin.com",
+    "domain": "mobbin.com",
+    "category": "灵感画廊与对标",
+    "description": "真实 App 与网页界面库",
+    "useCase": "要查「别人这个流程是怎么排的」",
+    "tags": [
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": true
+  },
+  {
+    "id": "refero-3f1cdaa0cd",
+    "name": "Refero",
+    "url": "https://refero.design",
+    "domain": "refero.design",
+    "category": "灵感画廊与对标",
+    "description": "截图式 UI 灵感库",
+    "useCase": "按界面类型找参考",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "saasframe-36ddb05b08",
+    "name": "SaaSFrame",
+    "url": "https://www.saasframe.io",
+    "domain": "saasframe.io",
+    "category": "灵感画廊与对标",
+    "description": "SaaS 网站与产品界面案例",
+    "useCase": "做 SaaS，要对标同类",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "saaspo-0581e89773",
+    "name": "Saaspo",
+    "url": "https://saaspo.com",
+    "domain": "saaspo.com",
+    "category": "灵感画廊与对标",
+    "description": "SaaS 落地页设计灵感库，带筛选",
+    "useCase": "做 SaaS 落地页，要按类型挑",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "screensdesign-b46d673f30",
+    "name": "ScreensDesign",
+    "url": "https://uisources.com",
+    "domain": "uisources.com",
+    "category": "灵感画廊与对标",
+    "description": "App 界面与设计模式库",
+    "useCase": "移动端界面参考",
+    "tags": [
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": true
+  },
+  {
+    "id": "adapty-paywall-library-cf062f720c",
+    "name": "Adapty Paywall Library",
+    "url": "https://adapty.io/paywall-library/",
+    "domain": "adapty.io",
+    "category": "灵感画廊与对标",
+    "description": "移动 App 付费墙截图库，1 万+ 真实案例",
+    "useCase": "设计付费墙，要看别人的版式与话术",
+    "tags": [
+      "设计灵感",
+      "图片素材",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "paywalls.com-e1e448104a",
+    "name": "Paywalls.com",
+    "url": "https://www.paywalls.com",
+    "domain": "paywalls.com",
+    "category": "灵感画廊与对标",
+    "description": "RevenueCat 的付费墙资源站，按行业与付费模式拆解真实案例",
+    "useCase": "要按行业与付费模式筛付费墙案例",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "page-flows-be6db50393",
+    "name": "Page Flows",
+    "url": "https://pageflows.com",
+    "domain": "pageflows.com",
+    "category": "灵感画廊与对标",
+    "description": "产品流程录屏拆解",
+    "useCase": "要看完整交互过程，不只看静态图",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": true
+  },
+  {
+    "id": "user-onboarding-11a1f8e43b",
+    "name": "User Onboarding",
+    "url": "https://useronboard.com",
+    "domain": "useronboard.com",
+    "category": "灵感画廊与对标",
+    "description": "首次使用流程逐屏点评",
+    "useCase": "设计 onboarding",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "land-book-cf9e88baba",
+    "name": "Land-book",
+    "url": "https://land-book.com",
+    "domain": "land-book.com",
+    "category": "灵感画廊与对标",
+    "description": "落地页案例合集",
+    "useCase": "写落地页文案与分节顺序",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "landings-4aaddc92ed",
+    "name": "Landings",
+    "url": "https://landings.dev",
+    "domain": "landings.dev",
+    "category": "灵感画廊与对标",
+    "description": "落地页案例合集",
+    "useCase": "写落地页文案与分节顺序",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lapa-ninja-320011a9a5",
+    "name": "Lapa Ninja",
+    "url": "https://www.lapa.ninja",
+    "domain": "lapa.ninja",
+    "category": "灵感画廊与对标",
+    "description": "落地页案例合集",
+    "useCase": "写落地页文案与分节顺序",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "landingfolio-b79bcbd5a7",
+    "name": "Landingfolio",
+    "url": "https://www.landingfolio.com",
+    "domain": "landingfolio.com",
+    "category": "灵感画廊与对标",
+    "description": "落地页案例合集",
+    "useCase": "写落地页文案与分节顺序",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "saas-landing-page-3c4e9618fe",
+    "name": "SaaS Landing Page",
+    "url": "https://saaslandingpage.com",
+    "domain": "saaslandingpage.com",
+    "category": "灵感画廊与对标",
+    "description": "落地页案例合集",
+    "useCase": "写落地页文案与分节顺序",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "godly-47dbd78e03",
+    "name": "Godly",
+    "url": "https://godly.website",
+    "domain": "godly.website",
+    "category": "灵感画廊与对标",
+    "description": "高设计水准网站精选",
+    "useCase": "要审美上限的参考",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "supahero-873f94daa0",
+    "name": "Supahero",
+    "url": "https://supahero.io",
+    "domain": "supahero.io",
+    "category": "灵感画廊与对标",
+    "description": "500+ 网站首屏（Hero 区）案例库，按视觉风格翻",
+    "useCase": "首屏怎么写没头绪，先看同一品类怎么排",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "recent-5275170f8f",
+    "name": "Recent",
+    "url": "https://recent.design",
+    "domain": "recent.design",
+    "category": "灵感画廊与对标",
+    "description": "每日更新的设计作品合集，网页 / 品牌 / 动效等 11 个方向",
+    "useCase": "要每天扫一遍当下设计动向",
+    "tags": [
+      "动效",
+      "设计灵感",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "inspora-f434e81c5f",
+    "name": "Inspora",
+    "url": "https://inspora.design",
+    "domain": "inspora.design",
+    "category": "灵感画廊与对标",
+    "description": "近期视觉设计与创意作品精选档案",
+    "useCase": "要扫当下视觉设计风向",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-of-sites-52dc63cf8e",
+    "name": "Site of Sites",
+    "url": "https://siteofsites.co",
+    "domain": "siteofsites.co",
+    "category": "灵感画廊与对标",
+    "description": "人工精选网页设计库，带 Experimental、Scrollytelling 等细分风格标签",
+    "useCase": "找实验感、不按常规排版的站",
+    "tags": [
+      "设计灵感",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "awwwards-6f16c2eb99",
+    "name": "Awwwards",
+    "url": "https://www.awwwards.com",
+    "domain": "awwwards.com",
+    "category": "灵感画廊与对标",
+    "description": "获奖网站",
+    "useCase": "看当下技术能做到什么",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "css-design-awards-7f826dfde3",
+    "name": "CSS Design Awards",
+    "url": "https://www.cssdesignawards.com",
+    "domain": "cssdesignawards.com",
+    "category": "灵感画廊与对标",
+    "description": "获奖网站",
+    "useCase": "看当下技术能做到什么",
+    "tags": [
+      "设计灵感",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "the-fwa-aa88ab45e5",
+    "name": "The FWA",
+    "url": "https://www.thefwa.com",
+    "domain": "thefwa.com",
+    "category": "灵感画廊与对标",
+    "description": "获奖网站",
+    "useCase": "看当下技术能做到什么",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "one-page-love-1114cae2d4",
+    "name": "One Page Love",
+    "url": "https://onepagelove.com",
+    "domain": "onepagelove.com",
+    "category": "灵感画廊与对标",
+    "description": "单页网站与模板",
+    "useCase": "只做一个页面",
+    "tags": [
+      "设计灵感",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "httpster-5ac77217f5",
+    "name": "Httpster",
+    "url": "https://httpster.net",
+    "domain": "httpster.net",
+    "category": "灵感画廊与对标",
+    "description": "各有取向的网站画廊",
+    "useCase": "想要特定风格：暗色、极简等",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "curated-1984b81c7e",
+    "name": "Curated",
+    "url": "https://curated.design",
+    "domain": "curated.design",
+    "category": "灵感画廊与对标",
+    "description": "各有取向的网站画廊",
+    "useCase": "想要特定风格：暗色、极简等",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "dark-design-0b9196cc70",
+    "name": "Dark Design",
+    "url": "https://dark.design",
+    "domain": "dark.design",
+    "category": "灵感画廊与对标",
+    "description": "各有取向的网站画廊",
+    "useCase": "想要特定风格：暗色、极简等",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "minimal-gallery-fa07c5c27d",
+    "name": "Minimal Gallery",
+    "url": "https://minimal.gallery",
+    "domain": "minimal.gallery",
+    "category": "灵感画廊与对标",
+    "description": "各有取向的网站画廊",
+    "useCase": "想要特定风格：暗色、极简等",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "siteinspire-0025f9c261",
+    "name": "Siteinspire",
+    "url": "https://www.siteinspire.com",
+    "domain": "siteinspire.com",
+    "category": "灵感画廊与对标",
+    "description": "极简与品牌风格网站库，按风格、排版、行业筛",
+    "useCase": "要留白、网格与字体排版的参考",
+    "tags": [
+      "设计灵感",
+      "字体排版",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "web-design-clip-a61da24a90",
+    "name": "Web Design Clip",
+    "url": "https://webdesignclip.com",
+    "domain": "webdesignclip.com",
+    "category": "灵感画廊与对标",
+    "description": "日本网页设计画廊，收录 6400+ 站点，按行业与风格筛",
+    "useCase": "想看日本站的排版与配色习惯",
+    "tags": [
+      "设计灵感",
+      "配色",
+      "字体排版",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "4db-a711bb7899",
+    "name": "4db",
+    "url": "https://4db.cc",
+    "domain": "4db.cc",
+    "category": "灵感画廊与对标",
+    "description": "按地域与业种分类的日本 Web 设计链接集",
+    "useCase": "要找日本地方行业网站的具体做法",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "seesaw-d8ce295917",
+    "name": "SEESAW",
+    "url": "https://www.seesaw.website",
+    "domain": "seesaw.website",
+    "category": "灵感画廊与对标",
+    "description": "网页设计灵感库，每日更新真实案例",
+    "useCase": "想扫一遍当下流行做法",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "hoverstat.es-5a2f1ddf1c",
+    "name": "Hoverstat.es",
+    "url": "https://hoverstat.es",
+    "domain": "hoverstat.es",
+    "category": "灵感画廊与对标",
+    "description": "交互实验向网站",
+    "useCase": "找不常规的交互点子",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "loadmo.re-6d5248e097",
+    "name": "loadmo.re",
+    "url": "https://loadmo.re",
+    "domain": "loadmo.re",
+    "category": "灵感画廊与对标",
+    "description": "移动端网页设计档案",
+    "useCase": "做手机端网页",
+    "tags": [
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "bento-grids-b5ef61488d",
+    "name": "Bento Grids",
+    "url": "https://bentogrids.com",
+    "domain": "bentogrids.com",
+    "category": "灵感画廊与对标",
+    "description": "Bento 布局案例",
+    "useCase": "想做格子式排布",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "footer-18db7ab1ae",
+    "name": "Footer",
+    "url": "https://footer.design",
+    "domain": "footer.design",
+    "category": "灵感画廊与对标",
+    "description": "页脚专门画廊",
+    "useCase": "页脚不知道怎么收尾",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "details-ef2ffc78fb",
+    "name": "Details",
+    "url": "https://details.so",
+    "domain": "details.so",
+    "category": "灵感画廊与对标",
+    "description": "只收按钮动效、页脚呈现这类易被忽略的 UI 细节",
+    "useCase": "打磨质感，要看别人怎么处理一个小部件",
+    "tags": [
+      "动效",
+      "UI 组件",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "60fps-0d7138e21a",
+    "name": "60fps",
+    "url": "https://60fps.design",
+    "domain": "60fps.design",
+    "category": "灵感画廊与对标",
+    "description": "精选 iOS 与 Web 应用的动效与交互细节",
+    "useCase": "打磨动效，要看顶级 App 怎么做",
+    "tags": [
+      "动效",
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "interactive-interfaces-4ad14c4ae6",
+    "name": "Interactive Interfaces",
+    "url": "https://interfaces.show",
+    "domain": "interfaces.show",
+    "category": "灵感画廊与对标",
+    "description": "React + Tailwind + Framer Motion 打造的交互界面合集",
+    "useCase": "找交互感强的界面实现",
+    "tags": [
+      "动效",
+      "设计灵感",
+      "React",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "deck.gallery-87cf07fab5",
+    "name": "Deck.Gallery",
+    "url": "https://deck.gallery",
+    "domain": "deck.gallery",
+    "category": "灵感画廊与对标",
+    "description": "精选演示文稿设计合集，可按单页浏览",
+    "useCase": "做提案稿，要排封面与数据页",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "component-gallery-b11369deed",
+    "name": "Component Gallery",
+    "url": "https://component.gallery",
+    "domain": "component.gallery",
+    "category": "灵感画廊与对标",
+    "description": "对比各设计系统怎么实现同一组件",
+    "useCase": "决定某个组件要做成什么样",
+    "tags": [
+      "UI 组件",
+      "设计灵感",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "design-systems-repo-fe9b573f79",
+    "name": "Design Systems Repo",
+    "url": "https://www.designsystemsrepo.com",
+    "domain": "designsystemsrepo.com",
+    "category": "灵感画廊与对标",
+    "description": "设计系统清单",
+    "useCase": "要从头定一套规范",
+    "tags": [
+      "设计灵感",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "apple-design-resources-e8901a1eb9",
+    "name": "Apple Design Resources",
+    "url": "https://developer.apple.com/design/resources/",
+    "domain": "developer.apple.com",
+    "category": "灵感画廊与对标",
+    "description": "Apple 官方设计资源：模板、图标规范、色板",
+    "useCase": "做 Apple 风格界面，要对官方规范",
+    "tags": [
+      "设计灵感",
+      "设计系统",
+      "配色",
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "web-interface-guidelines-e1554846d4",
+    "name": "Web Interface Guidelines",
+    "url": "https://interfaces.rauno.me",
+    "domain": "interfaces.rauno.me",
+    "category": "灵感画廊与对标",
+    "description": "Rauno 整理的优秀 Web 界面细节清单",
+    "useCase": "上线前过一遍界面细节",
+    "tags": [
+      "设计灵感",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "design-resources-0559236e69",
+    "name": "Design Resources",
+    "url": "https://designresourc.es",
+    "domain": "designresourc.es",
+    "category": "灵感画廊与对标",
+    "description": "设计资源导航",
+    "useCase": "本文件没覆盖的方向",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "searchsystem-cdb7176360",
+    "name": "SearchSystem",
+    "url": "https://searchsystem.co",
+    "domain": "searchsystem.co",
+    "category": "灵感画廊与对标",
+    "description": "按 50 类目分类的平面设计参考库（字体、包装、摄影、建筑等）",
+    "useCase": "平面/品牌向的参考，不只是网页",
+    "tags": [
+      "设计灵感",
+      "字体排版",
+      "图片素材",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "dribbble-93efc6a224",
+    "name": "Dribbble",
+    "url": "https://dribbble.com",
+    "domain": "dribbble.com",
+    "category": "灵感画廊与对标",
+    "description": "设计师作品集",
+    "useCase": "看概念与视觉趋势；注意多数是概念稿，不能当可用性证据",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "behance-2206af09b8",
+    "name": "Behance",
+    "url": "https://www.behance.net",
+    "domain": "behance.net",
+    "category": "灵感画廊与对标",
+    "description": "设计师作品集",
+    "useCase": "看概念与视觉趋势；注意多数是概念稿，不能当可用性证据",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "irobe-design-institute-fd97862b0e",
+    "name": "Irobe Design Institute",
+    "url": "https://irobe.ndc.co.jp",
+    "domain": "irobe.ndc.co.jp",
+    "category": "灵感画廊与对标",
+    "description": "色部义昭研究所的作品集，VI、包装、导视",
+    "useCase": "做品牌视觉，要看克制的日式系统",
+    "tags": [
+      "设计灵感",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "daikoku-design-institute-d2d5547e89",
+    "name": "Daikoku Design Institute",
+    "url": "https://daikoku.ndc.co.jp",
+    "domain": "daikoku.ndc.co.jp",
+    "category": "灵感画廊与对标",
+    "description": "NDC 旗下大黑设计研究所官网，概念与执行案例",
+    "useCase": "看概念如何落到海报、导视与包装",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "kashiwa-sato-5097f87487",
+    "name": "Kashiwa Sato",
+    "url": "https://kashiwasato.com",
+    "domain": "kashiwasato.com",
+    "category": "灵感画廊与对标",
+    "description": "艺术总监佐藤可士和的个人官网与作品集",
+    "useCase": "看品牌视觉与平面构成的高水准参照",
+    "tags": [
+      "设计灵感",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tsdo-a82a9fd896",
+    "name": "TSDO",
+    "url": "http://www.tsdo.jp",
+    "domain": "tsdo.jp",
+    "category": "灵感画廊与对标",
+    "description": "佐藤卓的设计公司官网与作品集（https 证书已过期，用 http 访问）",
+    "useCase": "看平面与包装的设计思路",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "frame-6a7859537d",
+    "name": "Frame",
+    "url": "https://frame-d.jp",
+    "domain": "frame-d.jp",
+    "category": "灵感画廊与对标",
+    "description": "新潟设计公司 Frame 官网，平面与品牌作品",
+    "useCase": "看日式平面排版怎么落地",
+    "tags": [
+      "设计灵感",
+      "字体排版",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pttrns-7177052a7f",
+    "name": "Pttrns",
+    "url": "https://pttrns.com",
+    "domain": "pttrns.com",
+    "category": "灵感画廊与对标",
+    "description": "移动端界面模式截图",
+    "useCase": "查某个功能的常见做法",
+    "tags": [
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "collect-ui-0d6159c862",
+    "name": "Collect UI",
+    "url": "https://collectui.com",
+    "domain": "collectui.com",
+    "category": "灵感画廊与对标",
+    "description": "按 150+ UI 模式分类的界面灵感聚合站，源自 Daily UI 挑战",
+    "useCase": "只要某个具体组件（登录页、滑块）的灵感",
+    "tags": [
+      "UI 组件",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vercel-geist-b7abea83df",
+    "name": "Vercel Geist",
+    "url": "https://vercel.com/geist",
+    "domain": "vercel.com",
+    "category": "灵感画廊与对标",
+    "description": "Vercel 的设计系统，含规范与组件",
+    "useCase": "想要一套现成的克制风格",
+    "tags": [
+      "UI 组件",
+      "设计灵感",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "built-by-designers-6a06fb688d",
+    "name": "Built by Designers",
+    "url": "https://builtbydesigners.com",
+    "domain": "builtbydesigners.com",
+    "category": "灵感画廊与对标",
+    "description": "设计师自己做出来的产品合集（网站、工具、实验）",
+    "useCase": "找「一个人能做完」的作品参照",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "showreel.design-2d7ab6e71a",
+    "name": "Showreel.design",
+    "url": "https://showreel.design",
+    "domain": "showreel.design",
+    "category": "灵感画廊与对标",
+    "description": "展示型网站与作品集案例库",
+    "useCase": "做作品集或工作室官网",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "appshot-gallery-5ef89b54b4",
+    "name": "AppShot Gallery",
+    "url": "https://appshot.gallery",
+    "domain": "appshot.gallery",
+    "category": "灵感画廊与对标",
+    "description": "真实 App Store 截图，按 ASO 与移动 UI 分类",
+    "useCase": "做 App 落地页，要看截图怎么排版",
+    "tags": [
+      "设计灵感",
+      "字体排版",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "uiboy-ac907bcd4c",
+    "name": "UIBoy",
+    "url": "https://uiboy.com",
+    "domain": "uiboy.com",
+    "category": "灵感画廊与对标",
+    "description": "应用图标与应用界面灵感平台",
+    "useCase": "看图标与界面的搭配",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ui-notes-40f21f27de",
+    "name": "UI Notes",
+    "url": "https://uinotes.com",
+    "domain": "uinotes.com",
+    "category": "灵感画廊与对标",
+    "description": "国内 App 的真实界面截图库，470+ 应用、17 万+ 张图",
+    "useCase": "要做国内产品，想参考同类 App 的实际界面",
+    "tags": [
+      "设计灵感",
+      "图片素材",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "designspo-0c58cf4d65",
+    "name": "DesignSPO",
+    "url": "https://designspo.com",
+    "domain": "designspo.com",
+    "category": "灵感画廊与对标",
+    "description": "SaaS 网页设计灵感库，带 AI 检索，可导出 Figma",
+    "useCase": "做 SaaS 界面，要按语义找参考",
+    "tags": [
+      "AI",
+      "设计灵感",
+      "Figma"
+    ],
+    "paid": false
+  },
+  {
+    "id": "posts.design-2484d3572c",
+    "name": "posts.design",
+    "url": "https://posts.design",
+    "domain": "posts.design",
+    "category": "灵感画廊与对标",
+    "description": "大公司真实社交图片设计合集",
+    "useCase": "做产品宣发图，不知道版式怎么排",
+    "tags": [
+      "设计灵感",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "landdding-7d179860c1",
+    "name": "Landdding",
+    "url": "https://landdding.com",
+    "domain": "landdding.com",
+    "category": "灵感画廊与对标",
+    "description": "每日更新的落地页设计案例，按行业与风格筛选",
+    "useCase": "做落地页，先按行业看同类怎么排",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tiny-ui-9660469093",
+    "name": "Tiny UI",
+    "url": "https://tinyui.org",
+    "domain": "tinyui.org",
+    "category": "灵感画廊与对标",
+    "description": "Shopify 设计师归档的真实界面组件截图库，聚焦单个部件的做法",
+    "useCase": "打磨按钮、输入框这类小件的实际处理",
+    "tags": [
+      "UI 组件",
+      "设计灵感",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "navbar-gallery-78e7bceada",
+    "name": "Navbar Gallery",
+    "url": "https://www.navbar.gallery",
+    "domain": "navbar.gallery",
+    "category": "灵感画廊与对标",
+    "description": "专门收网站导航栏设计的画廊，按样式分类",
+    "useCase": "导航栏不知道怎么排，先看同类怎么做",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "best-designs-on-x-c3b45ec44a",
+    "name": "Best Designs on X",
+    "url": "https://bestdesignsonx.com",
+    "domain": "bestdesignsonx.com",
+    "category": "灵感画廊与对标",
+    "description": "收录 X 上设计师分享的界面与视觉实验，可跳回原帖找作者",
+    "useCase": "想找非商业、实验感强的界面参考",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "elaya-5ca9032a35",
+    "name": "Elaya",
+    "url": "https://elaya.design",
+    "domain": "elaya.design",
+    "category": "灵感画廊与对标",
+    "description": "自由产品设计师的个人作品集，主打 SaaS 与创业公司的落地页与产品设计",
+    "useCase": "想看一个人做完的品牌站与产品页怎么排",
+    "tags": [
+      "设计灵感",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pricing-pages-51f9d6ac34",
+    "name": "Pricing Pages",
+    "url": "https://pricingpages.design",
+    "domain": "pricingpages.design",
+    "category": "灵感画廊与对标",
+    "description": "定价页设计画廊，收 SaaS、电商与代理商案例",
+    "useCase": "做定价卡片、套餐对比与年付切换",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cta.gallery-eebd149c62",
+    "name": "CTA.gallery",
+    "url": "https://www.cta.gallery",
+    "domain": "cta.gallery",
+    "category": "灵感画廊与对标",
+    "description": "CTA 行动号召区块灵感库，专收按钮区与转化区",
+    "useCase": "「立即试用」这一块要排得像样",
+    "tags": [
+      "UI 组件",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ui-garage-8cec92f3e3",
+    "name": "UI Garage",
+    "url": "https://www.uigarage.net",
+    "domain": "uigarage.net",
+    "category": "灵感画廊与对标",
+    "description": "移动端 UI 模式与截图库，按组件和模式归类",
+    "useCase": "找 App 里某个具体交互的现成样例",
+    "tags": [
+      "UI 组件",
+      "设计灵感",
+      "图片素材",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vibemode-af074ea0da",
+    "name": "VibeMode",
+    "url": "https://www.vibemode.site",
+    "domain": "vibemode.site",
+    "category": "灵感画廊与对标",
+    "description": "AI 编程产出的网站画廊，收 Claude Code、Cursor、v0 做的站",
+    "useCase": "想看同类 AI 站做到什么完成度",
+    "tags": [
+      "AI",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "landing.love-12eed349ae",
+    "name": "Landing.love",
+    "url": "https://landing.love",
+    "domain": "landing.love",
+    "category": "灵感画廊与对标",
+    "description": "落地页设计灵感站，按行业与风格收优秀 Landing Page",
+    "useCase": "做官网或活动页，要先看同类怎么排版",
+    "tags": [
+      "设计灵感",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "-zcool-805e39d5a4",
+    "name": "站酷 ZCOOL",
+    "url": "https://www.zcool.com.cn",
+    "domain": "zcool.com.cn",
+    "category": "灵感画廊与对标",
+    "description": "国内设计师社区，海报、包装、品牌、UI、插画全品类",
+    "useCase": "要中文语境下的商业设计对标",
+    "tags": [
+      "设计灵感",
+      "图片素材",
+      "品牌"
+    ],
+    "paid": false
+  },
+  {
+    "id": "banani-da51bd89c4",
+    "name": "Banani",
+    "url": "https://banani.co",
+    "domain": "banani.co",
+    "category": "灵感画廊与对标",
+    "description": "文生 UI 设计工具，同时可免费浏览真实 App 屏幕与流程",
+    "useCase": "先看真实产品界面，再让 AI 出稿",
+    "tags": [
+      "AI",
+      "设计灵感",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "site-cb7f5b103d",
+    "name": "普象网",
+    "url": "https://www.puxiang.com",
+    "domain": "puxiang.com",
+    "category": "灵感画廊与对标",
+    "description": "工业设计垂直社区，手绘草图、概念产品与落地案例",
+    "useCase": "推敲产品形态，或做草图训练",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vercel-templates-12916ac605",
+    "name": "Vercel Templates",
+    "url": "https://vercel.com/templates",
+    "domain": "vercel.com",
+    "category": "模板与脚手架",
+    "description": "官方与社区模板合集",
+    "useCase": "想直接从能跑的骨架开始",
+    "tags": [
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "astro-themes-4dec50b966",
+    "name": "Astro Themes",
+    "url": "https://astro.build/themes",
+    "domain": "astro.build",
+    "category": "模板与脚手架",
+    "description": "Astro 主题",
+    "useCase": "内容站、博客",
+    "tags": [
+      "模板"
+    ],
+    "paid": false
+  },
+  {
+    "id": "create-t3-app-e278f7b3ac",
+    "name": "Create T3 App",
+    "url": "https://create.t3.gg",
+    "domain": "create.t3.gg",
+    "category": "模板与脚手架",
+    "description": "全栈 TS 脚手架",
+    "useCase": "要类型安全的全栈起手",
+    "tags": [
+      "模板",
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "supastarter-de75ce0839",
+    "name": "supastarter",
+    "url": "https://supastarter.dev",
+    "domain": "supastarter.dev",
+    "category": "模板与脚手架",
+    "description": "Next.js SaaS 起步套件，含鉴权计费",
+    "useCase": "商业项目要省掉基础设施",
+    "tags": [
+      "模板"
+    ],
+    "paid": true
+  },
+  {
+    "id": "tailwind-plus-51934579da",
+    "name": "Tailwind Plus",
+    "url": "https://tailwindui.com",
+    "domain": "tailwindui.com",
+    "category": "模板与脚手架",
+    "description": "官方组件与模板",
+    "useCase": "愿意付费换质量",
+    "tags": [
+      "UI 组件",
+      "模板",
+      "Tailwind"
+    ],
+    "paid": true
+  },
+  {
+    "id": "html5-up-5e3af352e8",
+    "name": "HTML5 UP",
+    "url": "https://html5up.net",
+    "domain": "html5up.net",
+    "category": "模板与脚手架",
+    "description": "免费 HTML 模板",
+    "useCase": "静态站，风格偏旧",
+    "tags": [
+      "模板",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "subframe-c53806d815",
+    "name": "Subframe",
+    "url": "https://www.subframe.com",
+    "domain": "subframe.com",
+    "category": "模板与脚手架",
+    "description": "可视化搭建界面并导出代码",
+    "useCase": "想边看边搭",
+    "tags": [
+      "模板",
+      "代码工具"
+    ],
+    "paid": true
+  },
+  {
+    "id": "toolcraft-6bd77235a7",
+    "name": "Toolcraft",
+    "url": "https://toolcraft.sh",
+    "domain": "toolcraft.sh",
+    "category": "模板与脚手架",
+    "description": "开源起手架 + UI 库，用 AI 搭自定义设计应用（画布、图层、时间轴、关键帧）",
+    "useCase": "要做自己的设计小工具，不只想堆组件",
+    "tags": [
+      "AI",
+      "UI 组件",
+      "模板",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "hyperframes-8898dc1fb3",
+    "name": "HyperFrames",
+    "url": "https://github.com/heygen-com/hyperframes",
+    "domain": "github.com",
+    "category": "模板与脚手架",
+    "description": "HeyGen 开源的 HTML 原生视频渲染框架：`npx hyperframes init` 起步，HTML + 可 seek 动画（GSAP / CSS / Lottie / Three.js），headless Chrome 逐帧截图再由 FFmpeg 编码成确定性 MP4，Apache 2.0",
+    "useCase": "要把写好的动效直接产出成视频，或让 agent 写 HTML 出营销片 / 演示片",
+    "tags": [
+      "AI",
+      "动效",
+      "设计灵感",
+      "3D",
+      "模板",
+      "代码工具",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "wonderlist-8f9820d318",
+    "name": "Wonderlist",
+    "url": "https://wonderlist.design",
+    "domain": "wonderlist.design",
+    "category": "模板与脚手架",
+    "description": "127 套 SaaS、机构、作品集等方向的 Figma 网站设计稿",
+    "useCase": "要从成品设计稿改，不想从空白画布起",
+    "tags": [
+      "设计灵感",
+      "模板",
+      "Figma"
+    ],
+    "paid": true
+  },
+  {
+    "id": "wedoflow-d5f206a2de",
+    "name": "WeDoFlow",
+    "url": "https://www.wedoflow.com",
+    "domain": "wedoflow.com",
+    "category": "模板与脚手架",
+    "description": "210+ Webflow 网站模板，覆盖作品集、机构、SaaS、商业",
+    "useCase": "用 Webflow 建站，要有设计感的起点",
+    "tags": [
+      "设计灵感",
+      "模板"
+    ],
+    "paid": true
+  },
+  {
+    "id": "modulify-763f5a352b",
+    "name": "Modulify",
+    "url": "https://modulify.ai",
+    "domain": "modulify.ai",
+    "category": "模板与脚手架",
+    "description": "提示词生成完整网站或 Web App，含布局、文案、图片、CMS、数据库与托管",
+    "useCase": "想先有一个能改的成品站，再动手调",
+    "tags": [
+      "AI",
+      "图片素材",
+      "模板",
+      "移动设计"
+    ],
+    "paid": true
+  },
+  {
+    "id": "v0-b5d3d70f24",
+    "name": "v0",
+    "url": "https://v0.app",
+    "domain": "v0.app",
+    "category": "模板与脚手架",
+    "description": "Vercel 的 AI 界面生成器，直接产 React + Tailwind 页面",
+    "useCase": "要一句话出一版可改的页面骨架，再逐块迭代",
+    "tags": [
+      "AI",
+      "模板",
+      "React",
+      "Tailwind"
+    ],
+    "paid": true
+  },
+  {
+    "id": "claude-video-79607e2f50",
+    "name": "claude-video",
+    "url": "https://github.com/zhgarylu/claude-video",
+    "domain": "github.com",
+    "category": "模板与脚手架",
+    "description": "61 种代码影片风格 + 口播视频工作流的 skill 仓库",
+    "useCase": "要让 agent 按某种影片风格做片",
+    "tags": [
+      "AI",
+      "模板",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "lemo-opuscar-26088bef70",
+    "name": "lemo-opuscar",
+    "url": "https://github.com/lemomo-ai/lemo-opuscar",
+    "domain": "github.com",
+    "category": "模板与脚手架",
+    "description": "66 种用代码做片的电影风格工具箱，附提示词与成片",
+    "useCase": "要电影感片头，或拿现成风格打底",
+    "tags": [
+      "AI",
+      "模板",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "shots-ccab23876a",
+    "name": "Shots",
+    "url": "https://shots.so",
+    "domain": "shots.so",
+    "category": "工具",
+    "description": "给截图加设备外框与背景",
+    "useCase": "做展示图、README 配图",
+    "tags": [
+      "设计灵感",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "pika-b1b6d37135",
+    "name": "Pika",
+    "url": "https://pika.style",
+    "domain": "pika.style",
+    "category": "工具",
+    "description": "给截图加设备外框与背景",
+    "useCase": "做展示图、README 配图",
+    "tags": [
+      "设计灵感",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "screenshot.rocks-0c592ff904",
+    "name": "Screenshot.Rocks",
+    "url": "https://screenshot.rocks",
+    "domain": "screenshot.rocks",
+    "category": "工具",
+    "description": "给截图加设备外框与背景",
+    "useCase": "做展示图、README 配图",
+    "tags": [
+      "设计灵感",
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "browserframe-a451560c89",
+    "name": "BrowserFrame",
+    "url": "https://browserframe.com",
+    "domain": "browserframe.com",
+    "category": "工具",
+    "description": "把截图装进浏览器窗口",
+    "useCase": "要浏览器外观",
+    "tags": [
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ray.so-8c7732830b",
+    "name": "Ray.so",
+    "url": "https://ray.so",
+    "domain": "ray.so",
+    "category": "工具",
+    "description": "代码截图美化",
+    "useCase": "分享代码片段",
+    "tags": [
+      "设计灵感",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "carbon-a2465fdd54",
+    "name": "Carbon",
+    "url": "https://carbon.now.sh",
+    "domain": "carbon.now.sh",
+    "category": "工具",
+    "description": "代码截图美化",
+    "useCase": "分享代码片段",
+    "tags": [
+      "设计灵感",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "squoosh-5cd264f35a",
+    "name": "Squoosh",
+    "url": "https://squoosh.app",
+    "domain": "squoosh.app",
+    "category": "工具",
+    "description": "图片压缩",
+    "useCase": "上线前压资源",
+    "tags": [
+      "图片素材",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "tinypng-0c2be6ab8f",
+    "name": "TinyPNG",
+    "url": "https://tinypng.com",
+    "domain": "tinypng.com",
+    "category": "工具",
+    "description": "图片压缩",
+    "useCase": "上线前压资源",
+    "tags": [
+      "图片素材",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "remove.bg-03b44480b5",
+    "name": "remove.bg",
+    "url": "https://www.remove.bg",
+    "domain": "remove.bg",
+    "category": "工具",
+    "description": "抠图、去杂物",
+    "useCase": "图片里有多余元素",
+    "tags": [
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cleanup.pictures-9f3859487c",
+    "name": "Cleanup.pictures",
+    "url": "https://cleanup.pictures",
+    "domain": "cleanup.pictures",
+    "category": "工具",
+    "description": "抠图、去杂物",
+    "useCase": "图片里有多余元素",
+    "tags": [
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "cribrum-40c332d45d",
+    "name": "Cribrum",
+    "url": "https://cribrum.tiiny.site",
+    "domain": "cribrum.tiiny.site",
+    "category": "工具",
+    "description": "图像效果小工具：抖动、像素、采样、线条、马赛克",
+    "useCase": "给图片加处理效果",
+    "tags": [
+      "图片素材"
+    ],
+    "paid": false
+  },
+  {
+    "id": "realfavicongenerator-17955151af",
+    "name": "RealFaviconGenerator",
+    "url": "https://realfavicongenerator.net",
+    "domain": "realfavicongenerator.net",
+    "category": "工具",
+    "description": "生成全套 favicon",
+    "useCase": "收尾时补站点图标",
+    "tags": ["品牌", "图标"],
+    "paid": false
+  },
+  {
+    "id": "og-image-playground-b6f31643f4",
+    "name": "OG Image Playground",
+    "url": "https://og-playground.vercel.app",
+    "domain": "og-playground.vercel.app",
+    "category": "工具",
+    "description": "调试社交分享图",
+    "useCase": "配 OG 图",
+    "tags": ["图片素材", "品牌"],
+    "paid": false
+  },
+  {
+    "id": "tokens-studio-2b7325790a",
+    "name": "Tokens Studio",
+    "url": "https://tokens.studio",
+    "domain": "tokens.studio",
+    "category": "工具",
+    "description": "设计 token 管理",
+    "useCase": "设计与代码共享变量",
+    "tags": [
+      "设计系统",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "excalidraw-fc4808a9bd",
+    "name": "Excalidraw",
+    "url": "https://excalidraw.com",
+    "domain": "excalidraw.com",
+    "category": "工具",
+    "description": "手绘风白板",
+    "useCase": "画结构图、流程草图",
+    "tags": ["白板", "流程图"],
+    "paid": false
+  },
+  {
+    "id": "tldraw-c3859ca380",
+    "name": "tldraw",
+    "url": "https://tldraw.com",
+    "domain": "tldraw.com",
+    "category": "工具",
+    "description": "手绘风白板",
+    "useCase": "画结构图、流程草图",
+    "tags": ["白板", "流程图"],
+    "paid": false
+  },
+  {
+    "id": "css-grid-generator-c78311e4e8",
+    "name": "CSS Grid Generator",
+    "url": "https://cssgridgenerator.io",
+    "domain": "cssgridgenerator.io",
+    "category": "工具",
+    "description": "拖拽生成网格布局",
+    "useCase": "调不顺网格",
+    "tags": [
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "responsively-62b9c2b520",
+    "name": "Responsively",
+    "url": "https://responsively.app",
+    "domain": "responsively.app",
+    "category": "工具",
+    "description": "多设备同时预览",
+    "useCase": "检查响应式断点",
+    "tags": ["移动设计", "响应式"],
+    "paid": false
+  },
+  {
+    "id": "can-i-use-e5952ffaa2",
+    "name": "Can I use",
+    "url": "https://caniuse.com",
+    "domain": "caniuse.com",
+    "category": "工具",
+    "description": "特性兼容性查询",
+    "useCase": "用新特性前先确认",
+    "tags": ["代码工具", "兼容性"],
+    "paid": false
+  },
+  {
+    "id": "mdn-d3df48a537",
+    "name": "MDN",
+    "url": "https://developer.mozilla.org",
+    "domain": "developer.mozilla.org",
+    "category": "工具",
+    "description": "Web 技术文档",
+    "useCase": "查 API",
+    "tags": [
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "web.dev-learn-9e360ee1a4",
+    "name": "web.dev Learn",
+    "url": "https://web.dev/learn",
+    "domain": "web.dev",
+    "category": "工具",
+    "description": "系统性 Web 教程",
+    "useCase": "补基础知识",
+    "tags": ["学习资源", "代码工具"],
+    "paid": false
+  },
+  {
+    "id": "google-stitch-9e19f31d37",
+    "name": "Google Stitch",
+    "url": "https://stitch.withgoogle.com",
+    "domain": "stitch.withgoogle.com",
+    "category": "工具",
+    "description": "一句话生成移动端与 Web 界面",
+    "useCase": "先出界面草案再改",
+    "tags": [
+      "移动设计"
+    ],
+    "paid": false
+  },
+  {
+    "id": "iter0-ae285c6b02",
+    "name": "iter0",
+    "url": "https://iter0.com",
+    "domain": "iter0.com",
+    "category": "工具",
+    "description": "AI 建站服务，先看一轮竞品，再出三版设计供你选一版落成站",
+    "useCase": "要从竞品参考直接走到可上线站点",
+    "tags": [
+      "AI",
+      "设计灵感"
+    ],
+    "paid": false
+  },
+  {
+    "id": "mermaid-97f7ad3e7f",
+    "name": "Mermaid",
+    "url": "https://mermaid.js.org",
+    "domain": "mermaid.js.org",
+    "category": "工具",
+    "description": "用文本描述生成流程图、时序图、甘特图",
+    "useCase": "文档里的图表要能进版本库、随手改",
+    "tags": ["流程图", "代码工具"],
+    "paid": false
+  },
+  {
+    "id": "github-readme-stats-f0282b1256",
+    "name": "GitHub Readme Stats",
+    "url": "https://github.com/anuraghazra/github-readme-stats",
+    "domain": "github.com",
+    "category": "工具",
+    "description": "动态生成 GitHub 统计卡片，嵌进 README",
+    "useCase": "README 要放一张实时数据卡",
+    "tags": ["GitHub", "数据可视化", "代码工具"],
+    "paid": false
+  },
+  {
+    "id": "jiro-build-04bae1d5f3",
+    "name": "Jiro Build",
+    "url": "https://jiro.build",
+    "domain": "jiro.build",
+    "category": "AI 设计提示词与规范",
+    "description": "设计提示词库，浏览真实设计后直接复制 prompt 给 AI",
+    "useCase": "知道页面该长什么样，但说不清给 AI 听",
+    "tags": [
+      "AI",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "kage-98c2b13deb",
+    "name": "Kage",
+    "url": "https://kage.design",
+    "domain": "kage.design",
+    "category": "AI 设计提示词与规范",
+    "description": "真实产品界面截图，任一张可转成 Claude Code / Cursor 提示词",
+    "useCase": "有明确对标产品，要把风格说清楚",
+    "tags": [
+      "AI",
+      "设计灵感",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "refero-styles-fda03b2f62",
+    "name": "Refero Styles",
+    "url": "https://styles.refero.design",
+    "domain": "styles.refero.design",
+    "category": "AI 设计提示词与规范",
+    "description": "真实网站风格库，附机器可读的 DESIGN.md（截图、颜色、排版、间距）",
+    "useCase": "要让 AI 按某套风格生成整套界面",
+    "tags": [
+      "AI",
+      "设计灵感",
+      "设计系统",
+      "配色",
+      "字体排版"
+    ],
+    "paid": false
+  },
+  {
+    "id": "designmd-5fcf2292e4",
+    "name": "DESIGNmd",
+    "url": "https://designmd.ai",
+    "domain": "designmd.ai",
+    "category": "AI 设计提示词与规范",
+    "description": "社区维护的设计系统集合，以 Markdown 给 AI 编程工具读",
+    "useCase": "项目里需要一份 AI 吃得下的设计规范",
+    "tags": [
+      "AI",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ui-skills-2560a55b12",
+    "name": "UI Skills",
+    "url": "https://ui-skills.com",
+    "domain": "ui-skills.com",
+    "category": "AI 设计提示词与规范",
+    "description": "设计工程 agent 技能合集：无障碍、动效、前端工艺，CLI / MCP 安装",
+    "useCase": "要给 AI agent 装界面质量规范",
+    "tags": [
+      "AI",
+      "动效",
+      "设计系统",
+      "代码工具"
+    ],
+    "paid": false
+  },
+  {
+    "id": "namethatui-16d733d04d",
+    "name": "NameThatUI",
+    "url": "https://namethatui.com",
+    "domain": "namethatui.com",
+    "category": "AI 设计提示词与规范",
+    "description": "描述一个 UI 元素，得正式名称与给 AI 的精准提示词",
+    "useCase": "说不清某个部件叫什么",
+    "tags": [
+      "AI",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "design-prompts-19d92d6149",
+    "name": "Design Prompts",
+    "url": "https://designprompts.dev",
+    "domain": "designprompts.dev",
+    "category": "AI 设计提示词与规范",
+    "description": "同一份数据渲染 31+ 种设计风格，附可复用 AI 提示词",
+    "useCase": "要给 AI 定一种具体风格",
+    "tags": [
+      "AI",
+      "设计系统"
+    ],
+    "paid": false
+  },
+  {
+    "id": "vibeprompt-ac20e61d15",
+    "name": "VibePrompt",
+    "url": "https://vibeprompts.dev",
+    "domain": "vibeprompts.dev",
+    "category": "AI 设计提示词与规范",
+    "description": "常见页面版式的提示词库，附 Tailwind 代码片段",
+    "useCase": "要快速搭 Dashboard 或落地页，先拿提示词起手",
+    "tags": [
+      "AI",
+      "设计系统",
+      "模板",
+      "代码工具",
+      "Tailwind"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ip-as-logo-skill-5fadc46e80",
+    "name": "ip-as-logo-skill",
+    "url": "https://github.com/s1dashu/ip-as-logo-skill",
+    "domain": "github.com",
+    "category": "AI 设计提示词与规范",
+    "description": "Agent Skill，让 AI 助手生成圆润简洁的 IP 吉祥物 Logo，一次出 6 张候选图，MIT 协议可商用",
+    "useCase": "产品缺 Logo 又不能是 App 图标模板味",
+    "tags": [
+      "AI",
+      "设计系统",
+      "图片素材",
+      "模板",
+      "移动设计",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "motion-prompt-4fd01edc6a",
+    "name": "Motion Prompt",
+    "url": "https://github.com/showheyohtaki/motion-prompt",
+    "domain": "github.com",
+    "category": "AI 设计提示词与规范",
+    "description": "144 个动效名称库，六包各 24 条，每条带会动的示范、动效规格与提示词，MIT 授权，可装成 agent skill",
+    "useCase": "说不清要哪种动画，先来这里查名字再跟 AI 说",
+    "tags": [
+      "AI",
+      "动效",
+      "设计系统",
+      "开源"
+    ],
+    "paid": false
+  },
+  {
+    "id": "ai-design-skills-10439e81d0",
+    "name": "AI Design Skills",
+    "url": "https://github.com/elayadesign/ai-design-skills",
+    "domain": "github.com",
+    "category": "AI 设计提示词与规范",
+    "description": "给 AI 编程工具用的落地页设计 skill，含页面结构、转化文案与整套视觉规则，MIT",
+    "useCase": "要让 Claude Code / Cursor 按一套固定规范搭落地页",
+    "tags": [
+      "AI",
+      "设计系统",
+      "开源"
+    ],
+    "paid": false
+  }
+]
