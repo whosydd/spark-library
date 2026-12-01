@@ -349,6 +349,13 @@ function SiteCard({ site, tone, onPreview }: { site: Site; tone: number; onPrevi
 
 function SitePreview({ site, onPreview }: { site: Site; onPreview: () => void }) {
   const [screenshotFailed, setScreenshotFailed] = useState(false)
+  const screenshotRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const screenshot = screenshotRef.current
+    if (screenshot?.complete && screenshot.naturalWidth === 0) setScreenshotFailed(true)
+  }, [])
+
   const sceneByCategory: Record<string, string> = {
     '组件与区块': 'components',
     'AI 界面': 'ai',
@@ -406,6 +413,7 @@ function SitePreview({ site, onPreview }: { site: Site; onPreview: () => void })
         ) : (
           <>
             <img
+              ref={screenshotRef}
               className="site-screenshot"
               src={screenshotUrl}
               alt=""

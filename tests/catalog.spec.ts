@@ -86,6 +86,127 @@ test('opens resource links safely in a new tab', async ({ page }) => {
   await expect(excalidrawLink).toHaveAttribute('rel', /noreferrer/)
 })
 
+test('loads original-site screenshots lazily as cards approach the viewport', async ({ page }) => {
+  await page.unroute('https://image.thum.io/**')
+  let screenshotRequests = 0
+  await page.route('https://image.thum.io/**', async (route) => {
+    screenshotRequests += 1
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
+    })
+  })
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+
+  const firstScreenshot = page.getByRole('article').first().locator('img.site-screenshot')
+  await expect(firstScreenshot).toHaveAttribute(
+    'src',
+    'https://image.thum.io/get/width/700/crop/600/noanimate/https://ui.shadcn.com',
+  )
+  await expect.poll(() => firstScreenshot.evaluate((element) => (element as HTMLImageElement).complete)).toBe(true)
+  await expect.poll(() => firstScreenshot.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBe(1)
+  const requestsBeforeScrolling = screenshotRequests
+  expect(requestsBeforeScrolling).toBeGreaterThan(0)
+  expect(requestsBeforeScrolling).toBeLessThan(295)
+
+  const lastCard = page.getByRole('article').last()
+  const lastScreenshot = lastCard.locator('img.site-screenshot')
+  await lastCard.scrollIntoViewIfNeeded()
+  await expect.poll(() => lastScreenshot.evaluate((element) => (element as HTMLImageElement).complete)).toBe(true)
+  expect(screenshotRequests).toBeGreaterThan(requestsBeforeScrolling)
+})
+
+test('shows the category illustration when a site screenshot fails', async ({ page }) => {
+  const shadcn = page.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'shadcn/ui', exact: true }),
+  })
+  const preview = shadcn.locator('.site-preview')
+  await preview.locator('.preview-trigger').scrollIntoViewIfNeeded()
+
+  await expect(preview.locator('.preview-browser-bar')).toContainText('ui.shadcn.com')
+  await expect(preview.locator('.preview-canvas .components-layout')).toBeVisible()
+  await expect(preview.locator('.site-screenshot')).toHaveCount(0)
+  await expect(shadcn).toContainText('把组件源码复制进你的仓库，不装 npm 依赖')
+  await expect(shadcn).toContainText('新项目起手要一套自己能改的基础件')
+  await expect(shadcn.getByRole('link', { name: '打开 shadcn/ui 网站' })).toBeVisible()
+})
+
+test('reveals a recognizable radial preview action on hover and keyboard focus', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: '点击查看 shadcn/ui 原始网站预览' })
+  const overlay = trigger.locator('.preview-dim-mask')
+  const action = trigger.locator('.preview-open-button')
+
+  await trigger.hover()
+  await expect(action).toBeVisible()
+  await expect(overlay).toHaveCSS('opacity', '1')
+  expect(await overlay.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgba(28, 30, 35, 0.4)')
+  expect(await action.evaluate((element) => getComputedStyle(element).maskImage)).toContain('radial-gradient')
+
+  await page.getByRole('searchbox', { name: '搜索站点' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(trigger).toBeFocused()
+  expect(await trigger.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
+  await expect(action).toBeVisible()
+  await expect(overlay).toHaveCSS('opacity', '1')
+})
+
+test('opens a centered original-site dialog and dismisses it with Escape', async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort())
+  const trigger = page.getByRole('button', { name: '点击查看 shadcn/ui 原始网站预览' })
+  const dialog = page.getByRole('dialog', { name: 'shadcn/ui 原始网页预览' })
+
+  await trigger.click()
+
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', 'https://ui.shadcn.com')
+  const directLink = dialog.getByRole('link', { name: '新标签打开' })
+  await expect(directLink).toHaveAttribute('href', 'https://ui.shadcn.com')
+  await expect(directLink).toHaveAttribute('target', '_blank')
+  await expect(directLink).toHaveAttribute('rel', /noreferrer/)
+
+  const bounds = await dialog.boundingBox()
+  expect(bounds).not.toBeNull()
+  expect(Math.abs(bounds!.x + bounds!.width / 2 - 640)).toBeLessThan(1)
+  expect(Math.abs(bounds!.y + bounds!.height / 2 - 360)).toBeLessThan(1)
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})
+
+test('keeps preview usable when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('https://**/*', (route) => route.abort())
+  const trigger = page.getByRole('button', { name: '点击查看 shadcn/ui 原始网站预览' })
+  const action = trigger.locator('.preview-open-button')
+
+  await trigger.focus()
+  await expect(action).toBeVisible()
+  expect(
+    await action.evaluate((element) => getComputedStyle(element, '::before').display),
+  ).toBe('none')
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('dialog', { name: 'shadcn/ui 原始网页预览' })).toBeVisible()
+})
+
+test.describe('touch preview', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('opens the original-site preview when the screenshot is tapped', async ({ page }) => {
+    await page.route('https://**/*', (route) => route.abort())
+    await page.getByRole('button', { name: '点击查看 shadcn/ui 原始网站预览' }).tap()
+    const dialog = page.getByRole('dialog', { name: 'shadcn/ui 原始网页预览' })
+
+    await expect(dialog).toBeVisible()
+    const bounds = await dialog.boundingBox()
+    const viewport = page.viewportSize()
+    expect(bounds).not.toBeNull()
+    expect(viewport).not.toBeNull()
+    expect(Math.abs(bounds!.x + bounds!.width / 2 - viewport!.width / 2)).toBeLessThan(1)
+    expect(Math.abs(bounds!.y + bounds!.height / 2 - viewport!.height / 2)).toBeLessThan(1)
+  })
+})
+
 test('filters categories from the keyboard with a visible focus state', async ({ page }) => {
   const componentsCategory = page.getByRole('button', { name: /^组件与区块 / })
 
