@@ -225,8 +225,30 @@
     margin-top: var(--spacing-figma-sm);
   }
 
+  .featured-arrow-controls button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .featured-pagination button {
+    width: 44px;
+    height: 44px;
+  }
+
   .featured-carousel-controls {
     margin-top: var(--spacing-figma-xs);
+  }
+}
+
+@media (max-width: 359px) {
+  .featured-carousel-controls {
+    flex-direction: column;
+    gap: var(--spacing-figma-xxs);
+  }
+
+  .featured-arrow-controls,
+  .featured-pagination {
+    justify-content: center;
   }
 }
 

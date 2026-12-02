@@ -1,0 +1,137 @@
+/* Responsive overrides for page chrome and the resource catalog. */
+.site-header .header-inner,
+.directory-heading,
+.site-footer {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.header-jump {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.site-grid {
+  column-count: 3;
+  column-gap: var(--spacing-figma-sm);
+}
+
+.site-grid-item,
+.site-card,
+.site-title-wrap,
+.site-card-bottom,
+.site-use-case,
+.use-case-copy {
+  min-width: 0;
+}
+
+.site-card {
+  overflow: hidden;
+}
+
+.site-title-wrap h3,
+.site-domain,
+.site-description,
+.site-use-case p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .site-grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .header-inner {
+    gap: var(--spacing-figma-xs);
+  }
+
+  .site-footer {
+    flex-wrap: wrap;
+    row-gap: var(--spacing-figma-xs);
+  }
+
+  .site-grid {
+    column-count: 1;
+    column-gap: 0;
+  }
+
+  .site-grid-item {
+    margin-bottom: var(--spacing-figma-xs);
+  }
+
+  .site-card .site-preview.variation-0,
+  .site-card .site-preview.variation-1,
+  .site-card .site-preview.variation-2 {
+    --site-preview-height: clamp(148px, 52vw, 208px);
+  }
+
+  .site-card-bottom {
+    align-items: flex-end;
+    gap: var(--spacing-figma-xs);
+  }
+
+  .site-tags {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .visit-link {
+    min-height: 44px;
+    padding-inline: var(--spacing-figma-sm);
+  }
+}
+
+@media (max-width: 380px) {
+  .header-inner {
+    gap: var(--spacing-figma-xxs);
+  }
+
+  .header-jump {
+    gap: var(--spacing-figma-xxs);
+    padding-inline: var(--spacing-figma-xs);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .visit-link {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .site-card .preview-trigger {
+    touch-action: manipulation;
+  }
+
+  .site-card .preview-trigger:hover .preview-visual {
+    transform: none;
+  }
+
+  .site-card .preview-trigger .preview-dim-mask {
+    opacity: 0;
+  }
+
+  .site-card .preview-trigger .preview-open-button {
+    opacity: 1;
+    mask-image: none;
+    -webkit-mask-image: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .site-card .preview-trigger .preview-open-button::before {
+    display: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-card,
+  .site-card .preview-trigger,
+  .site-card .preview-visual,
+  .site-card .preview-open-button,
+  .site-card .visit-link {
+    transition: none;
+    animation: none;
+  }
+}
