@@ -2,6 +2,7 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import appCss from '../styles.css?url'
 import figmaCss from '../figma-workspace.css?url'
+import featuredCarouselCss from '../featured-carousel.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: figmaCss },
+      { rel: 'stylesheet', href: featuredCarouselCss },
     ],
   }),
   shellComponent: RootDocument,
