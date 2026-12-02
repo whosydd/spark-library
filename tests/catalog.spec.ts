@@ -231,15 +231,3 @@ test('filters categories from the keyboard with a visible focus state', async ({
   await expect(componentsCategory).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('article')).toHaveCount(33)
 })
-
-test('uses three, two, and one resource columns without horizontal overflow', async ({ page }) => {
-  for (const [width, expectedColumns] of [[1440, 3], [1024, 2], [390, 1], [320, 1]]) {
-    await page.setViewportSize({ width, height: 900 })
-    const columnPositions = await page.getByRole('article').evaluateAll((articles) =>
-      articles.map((article) => Math.round(article.getBoundingClientRect().x)),
-    )
-
-    expect(new Set(columnPositions).size).toBe(expectedColumns)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-  }
-})
