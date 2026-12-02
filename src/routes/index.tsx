@@ -155,7 +155,7 @@ function LibraryPage() {
       </header>
 
       <main>
-        {!hasFilters && <FeaturedCarousel onPreview={setPreviewSite} />}
+        {!hasFilters && <FeaturedCarousel onPreview={setPreviewSite} categories={categories} />}
         <section className="hero page-width" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-line" />THE CREATIVE RESOURCE INDEX</p>
@@ -338,10 +338,17 @@ function LibraryPage() {
   )
 }
 
-function FeaturedCarousel({ onPreview }: { onPreview: (site: Site) => void }) {
+function FeaturedCarousel({
+  onPreview,
+  categories,
+}: {
+  onPreview: (site: Site) => void
+  categories: Array<{ name: string; tone: number }>
+}) {
   const [activeIndex, setActiveIndex] = useState(0)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const activeResource = featuredResources[activeIndex]
+  const categoryTone = categories.find(({ name }) => name === activeResource.site.category)?.tone ?? 0
 
   const showResource = (index: number) => {
     setActiveIndex((index + featuredResources.length) % featuredResources.length)
@@ -403,7 +410,7 @@ function FeaturedCarousel({ onPreview }: { onPreview: (site: Site) => void }) {
       >
         <SitePreview site={activeResource.site} onPreview={() => onPreview(activeResource.site)} />
         <div className="featured-copy">
-          <span className="featured-category">{activeResource.site.category}</span>
+          <span className={`featured-category tone-${categoryTone}`}>{activeResource.site.category}</span>
           <h3>{activeResource.site.name}</h3>
           <p>{activeResource.caption}</p>
           <button

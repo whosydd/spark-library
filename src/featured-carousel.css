@@ -23,14 +23,14 @@
   margin: 0 0 var(--spacing-figma-xxs);
   font-family: "SF Mono", "JetBrains Mono", monospace;
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.12em;
 }
 
 .featured-carousel-heading h2 {
   margin: 0;
   font-size: clamp(20px, 2.2vw, 27px);
-  font-weight: 650;
+  font-weight: 540;
   letter-spacing: -0.045em;
 }
 
@@ -73,14 +73,14 @@
   align-items: center;
   padding: 0 var(--spacing-figma-sm);
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--tone-pastel, rgba(255, 255, 255, 0.7));
   font-size: 12px;
 }
 
 .featured-copy h3 {
   margin: var(--spacing-figma-sm) 0 var(--spacing-figma-xs);
   font-size: clamp(25px, 3vw, 38px);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1.15;
 }
@@ -105,7 +105,7 @@
   background: #000;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 480;
   transition: transform 160ms ease, background-color 160ms ease;
 }
 

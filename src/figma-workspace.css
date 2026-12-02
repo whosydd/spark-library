@@ -496,17 +496,23 @@ input:focus-visible {
 }
 
 .category-map-card.tone-0,
-.site-card.tone-0 { --tone: #8bab3f; --tone-pastel: #dceeb1; }
+.site-card.tone-0,
+.featured-category.tone-0 { --tone: #8bab3f; --tone-pastel: #dceeb1; }
 .category-map-card.tone-1,
-.site-card.tone-1 { --tone: #8065bf; --tone-pastel: #c5b0f4; }
+.site-card.tone-1,
+.featured-category.tone-1 { --tone: #8065bf; --tone-pastel: #c5b0f4; }
 .category-map-card.tone-2,
-.site-card.tone-2 { --tone: #418267; --tone-pastel: #c8e6cd; }
+.site-card.tone-2,
+.featured-category.tone-2 { --tone: #418267; --tone-pastel: #c8e6cd; }
 .category-map-card.tone-3,
-.site-card.tone-3 { --tone: #a37c36; --tone-pastel: #f4ecd6; }
+.site-card.tone-3,
+.featured-category.tone-3 { --tone: #a37c36; --tone-pastel: #f4ecd6; }
 .category-map-card.tone-4,
-.site-card.tone-4 { --tone: #a85e67; --tone-pastel: #efd4d4; }
+.site-card.tone-4,
+.featured-category.tone-4 { --tone: #a85e67; --tone-pastel: #efd4d4; }
 .category-map-card.tone-5,
-.site-card.tone-5 { --tone: #b66b4f; --tone-pastel: #f3c9b6; }
+.site-card.tone-5,
+.featured-category.tone-5 { --tone: #b66b4f; --tone-pastel: #f3c9b6; }
 
 .category-map-all {
   --tone: #111;

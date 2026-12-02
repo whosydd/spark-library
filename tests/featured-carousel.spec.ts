@@ -19,6 +19,7 @@ test('shows four curated catalog resources without autoplay', async ({ page }) =
     'https://image.thum.io/get/width/700/crop/600/noanimate/https://ui.shadcn.com',
   )
   await expect(slide.getByRole('heading', { name: 'shadcn/ui', exact: true })).toBeVisible()
+  await expect(slide.locator('.featured-category')).toHaveCSS('background-color', 'rgb(220, 238, 177)')
   await expect(slide).toContainText('组件与区块')
   await expect(slide).toContainText('从可复制组件起步，把基础界面搭成自己的系统。')
 
