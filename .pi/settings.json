@@ -1,0 +1,6 @@
+{
+  "packages": [
+    "https://github.com/whosydd/pi-mattpocock-skills.git",
+    "https://github.com/multica-ai/andrej-karpathy-skills"
+  ]
+}
