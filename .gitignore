@@ -4,6 +4,7 @@ dist
 dist-ssr
 playwright-report
 test-results
+muse-output
 *.local
 .env
 .nitro
