@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import mobileFiltersCss from '../mobile-filters.css?url'
 import sites from '../data/sites.json'
 
 type SearchState = {
@@ -61,17 +62,36 @@ const validateSearch = (search: Record<string, unknown>): SearchState => ({
 
 export const Route = createFileRoute('/')({
   validateSearch,
+  head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
 })
 
 function LibraryPage() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
-  const [showAllTags, setShowAllTags] = useState(false)
+  const [showAllTags, setShowAllTags] = useState(() => (search.tags?.length ?? 0) > 0)
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
   const [previewSite, setPreviewSite] = useState<Site | null>(null)
+  const mobileTagDialogRef = useRef<HTMLDialogElement>(null)
+  const tagToggleRef = useRef<HTMLButtonElement>(null)
   const query = search.q ?? ''
   const activeCategory = search.category ?? ''
   const activeTags = search.tags ?? []
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 720px)')
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches)
+    updateViewport()
+    mediaQuery.addEventListener('change', updateViewport)
+    return () => mediaQuery.removeEventListener('change', updateViewport)
+  }, [])
+
+  useEffect(() => {
+    const dialog = mobileTagDialogRef.current
+    if (!dialog) return
+    if (isMobileViewport && showAllTags && !dialog.open) dialog.showModal()
+    else if ((!isMobileViewport || !showAllTags) && dialog.open) dialog.close()
+  }, [isMobileViewport, showAllTags])
 
   const updateSearch = (updates: Partial<SearchState>, replace = false) => {
     void navigate({
@@ -138,6 +158,53 @@ function LibraryPage() {
   }
 
   const hasFilters = Boolean(query || activeCategory || activeTags.length)
+  const tagsExpanded = showAllTags
+  const renderTagOptions = () => tagOptions.map(([tag, count]) => (
+    <button
+      className={`tag-chip ${activeTags.includes(tag) ? 'is-selected' : ''}`}
+      key={tag}
+      type="button"
+      aria-pressed={activeTags.includes(tag)}
+      onClick={() => toggleTag(tag)}
+    >
+      {tag}<span>{count}</span>
+    </button>
+  ))
+
+  const renderCategoryOptions = () => (
+    <>
+      <button
+        className={`category-map-card category-map-all ${!activeCategory ? 'is-active' : ''}`}
+        type="button"
+        aria-pressed={!activeCategory}
+        onClick={() => updateSearch({ category: undefined })}
+      >
+        <span className="category-map-icon"><CategoryIcon category="全部资源" /></span>
+        <span className="category-map-copy">
+          <span className="category-map-name">全部资源</span>
+          <span className="category-map-purpose">完整浏览所有设计与开发站点</span>
+        </span>
+        <span className="category-map-count">{sites.length}</span>
+      </button>
+      {categories.map((category) => (
+        <button
+          className={`category-map-card tone-${category.tone} ${activeCategory === category.name ? 'is-active' : ''}`}
+          type="button"
+          aria-pressed={activeCategory === category.name}
+          key={category.name}
+          onClick={() => updateSearch({ category: activeCategory === category.name ? undefined : category.name })}
+        >
+          <span className="category-map-icon"><CategoryIcon category={category.name} /></span>
+          <span className="category-map-copy">
+            <span className="category-map-name">{category.name}</span>
+            <span className="category-map-purpose">{category.purpose}</span>
+          </span>
+          <span className="category-map-count">{category.count}</span>
+          <span className="category-map-meter"><i style={{ width: `${category.relativeSize}%` }} /></span>
+        </button>
+      ))}
+    </>
+  )
 
   return (
     <div className="app-shell">
@@ -206,76 +273,87 @@ function LibraryPage() {
                   </div>
                   <span className="sidebar-count">{categories.length}</span>
                 </div>
-                <div className="category-map" role="group" aria-label="按用途筛选站点">
-                  <button
-                    className={`category-map-card category-map-all ${!activeCategory ? 'is-active' : ''}`}
-                    type="button"
-                    aria-pressed={!activeCategory}
-                    onClick={() => updateSearch({ category: undefined })}
-                  >
-                    <span className="category-map-icon"><CategoryIcon category="全部资源" /></span>
-                    <span className="category-map-copy">
-                      <span className="category-map-name">全部资源</span>
-                      <span className="category-map-purpose">完整浏览所有设计与开发站点</span>
-                    </span>
-                    <span className="category-map-count">{sites.length}</span>
-                  </button>
-                  {categories.map((category) => (
-                    <button
-                      className={`category-map-card tone-${category.tone} ${activeCategory === category.name ? 'is-active' : ''}`}
-                      type="button"
-                      aria-pressed={activeCategory === category.name}
-                      key={category.name}
-                      onClick={() => updateSearch({ category: activeCategory === category.name ? undefined : category.name })}
-                    >
-                      <span className="category-map-icon"><CategoryIcon category={category.name} /></span>
-                      <span className="category-map-copy">
-                        <span className="category-map-name">{category.name}</span>
-                        <span className="category-map-purpose">{category.purpose}</span>
-                      </span>
-                      <span className="category-map-count">{category.count}</span>
-                      <span className="category-map-meter"><i style={{ width: `${category.relativeSize}%` }} /></span>
-                    </button>
-                  ))}
+                <div className="category-map desktop-category-map" role="group" aria-label="按用途筛选站点">
+                  {renderCategoryOptions()}
                 </div>
               </section>
 
               <div className="tag-filter-section">
                 <div className="tag-filter-header">
                   <button
-                    className={`tag-toggle ${showAllTags || activeTags.length ? 'is-open' : ''}`}
+                    ref={tagToggleRef}
+                    className={`tag-toggle ${tagsExpanded ? 'is-open' : ''}`}
                     type="button"
-                    aria-expanded={showAllTags || activeTags.length > 0}
+                    aria-label={activeTags.length ? `功能标签，已选 ${activeTags.length} 项` : '功能标签'}
+                    aria-expanded={tagsExpanded}
+                    aria-controls={isMobileViewport ? 'mobile-feature-tag-options' : 'feature-tag-options'}
                     onClick={() => setShowAllTags((isOpen) => !isOpen)}
                   >
-                    <span className="tag-toggle-icon">#</span>
+                    <span className="tag-toggle-icon" aria-hidden="true">#</span>
                     功能标签
                     {activeTags.length > 0 && <span className="selected-count">{activeTags.length}</span>}
                     <ChevronIcon />
                   </button>
                   {activeTags.length > 0 && (
-                    <button className="clear-tags" type="button" onClick={() => updateSearch({ tags: undefined })}>清除</button>
+                    <button className="clear-tags" type="button" aria-label="清除已选功能标签" onClick={() => updateSearch({ tags: undefined })}>清除</button>
                   )}
                 </div>
-                {(showAllTags || activeTags.length > 0) && (
-                  <div className="tag-list" role="group" aria-label="按功能标签筛选">
-                    {tagOptions.map(([tag, count]) => (
+                <div className="tag-list desktop-tag-list" id="feature-tag-options" role="group" aria-label="按功能标签筛选" hidden={!tagsExpanded}>
+                  {renderTagOptions()}
+                </div>
+                <dialog
+                  ref={mobileTagDialogRef}
+                  className="mobile-tag-dialog"
+                  aria-labelledby="mobile-tag-dialog-title"
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) event.currentTarget.close()
+                  }}
+                  onClose={() => {
+                    setShowAllTags(false)
+                    tagToggleRef.current?.focus()
+                  }}
+                >
+                  <div className="mobile-tag-sheet">
+                    <header className="mobile-tag-sheet-header">
+                      <div>
+                        <p className="eyebrow">FILTER RESOURCES</p>
+                        <h2 id="mobile-tag-dialog-title">筛选功能标签</h2>
+                      </div>
                       <button
-                        className={`tag-chip ${activeTags.includes(tag) ? 'is-selected' : ''}`}
-                        key={tag}
                         type="button"
-                        aria-pressed={activeTags.includes(tag)}
-                        onClick={() => toggleTag(tag)}
+                        aria-label="关闭功能标签筛选"
+                        onClick={() => mobileTagDialogRef.current?.close()}
                       >
-                        {tag}<span>{count}</span>
+                        <CloseIcon />
                       </button>
-                    ))}
+                    </header>
+                    <div className="tag-list mobile-tag-options" id="mobile-feature-tag-options" role="group" aria-label="按功能标签筛选">
+                      {renderTagOptions()}
+                    </div>
+                    <footer className="mobile-tag-sheet-footer">
+                      <button
+                        type="button"
+                        className="mobile-tag-clear"
+                        onClick={() => updateSearch({ tags: undefined })}
+                      >
+                        清除
+                      </button>
+                      <form method="dialog">
+                        <button className="mobile-tag-apply" type="submit">显示 {filteredSites.length} 个资源</button>
+                      </form>
+                    </footer>
                   </div>
-                )}
+                </dialog>
               </div>
             </aside>
 
-            <section className="library-canvas" aria-label="资源浏览画布">
+            <div className="mobile-category-nav">
+              <div className="category-map" role="group" aria-label="按用途筛选站点">
+                {renderCategoryOptions()}
+              </div>
+            </div>
+
+            <section className="library-controls" aria-label="搜索和结果状态">
               <div className="canvas-toolbar">
                 <div className="search-wrap">
                   <SearchIcon />
@@ -296,11 +374,27 @@ function LibraryPage() {
                 </div>
               </div>
 
-              <div className="results-toolbar" aria-live="polite">
+              <div className="results-toolbar" role="status" aria-label="资源筛选结果">
                 <p><span className="canvas-view-dot" />{hasFilters ? '筛选结果' : '全部资源'} <strong>{filteredSites.length}</strong></p>
                 {hasFilters && <button className="reset-button" type="button" onClick={clearFilters}>清除所有筛选 <CloseIcon /></button>}
               </div>
+              {activeTags.length > 0 && (
+                <div className="mobile-active-tags" role="group" aria-label="已选功能标签">
+                  {activeTags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      aria-label={`移除标签：${tag}`}
+                      onClick={() => toggleTag(tag)}
+                    >
+                      {tag}<CloseIcon />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
 
+            <section className="library-canvas" aria-label="资源浏览画布">
               {filteredSites.length > 0 ? (
                 <ul className="site-grid">
                   {filteredSites.map((site) => {

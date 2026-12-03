@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectNoHorizontalOverflow } from './helpers/mobile-layout'
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://image.thum.io/**', (route) => route.abort())
@@ -131,7 +132,7 @@ test('uses three desktop columns, two tablet columns, and one mobile column with
     )
 
     expect(new Set(columnPositions).size).toBe(expectedColumns)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await expectNoHorizontalOverflow(page, width)
 
     if (width === 320) {
       const cardsFit = await page.getByRole('article').evaluateAll((articles) =>

@@ -1,0 +1,423 @@
+/* Mobile category and search layout for the catalog workspace. */
+.tag-list[hidden] {
+  display: none;
+}
+
+.mobile-category-nav {
+  display: none;
+}
+
+.mobile-active-tags {
+  display: none;
+}
+
+.library-workspace {
+  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.library-sidebar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.library-controls {
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+  padding: var(--spacing-figma-md) var(--spacing-figma-md) 0;
+  border-radius: 0 10px 0 0;
+  background: var(--color-figma-surface-soft);
+}
+
+.library-canvas {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 0 var(--spacing-figma-md) var(--spacing-figma-lg);
+  border-radius: 0 0 10px 0;
+}
+
+@media (max-width: 1100px) {
+  .library-workspace {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .library-workspace {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  .library-controls {
+    grid-column: 1;
+    grid-row: 1;
+    padding: var(--spacing-figma-sm) var(--spacing-figma-sm) 0;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .library-sidebar {
+    position: static;
+    max-height: none;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0 var(--spacing-figma-sm) var(--spacing-figma-sm);
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--workspace-border);
+    border-radius: 0;
+  }
+
+  .category-overview,
+  .desktop-category-map {
+    display: none;
+  }
+
+  .mobile-category-nav {
+    position: sticky;
+    z-index: 19;
+    top: 53px;
+    display: block;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 2;
+    margin-inline: calc(-1 * var(--spacing-figma-sm));
+    padding: var(--spacing-figma-xs) var(--spacing-figma-sm) 0;
+    border-bottom: 1px solid var(--color-figma-hairline);
+    background: var(--color-figma-surface-soft);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .mobile-category-nav .category-map {
+    display: flex;
+    flex-direction: row;
+    gap: var(--spacing-figma-xxs);
+    padding-bottom: var(--spacing-figma-xs);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-figma-hairline) transparent;
+  }
+
+  .library-canvas {
+    grid-column: 1;
+    grid-row: 4;
+    padding: 0 var(--spacing-figma-xs) var(--spacing-figma-md);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .canvas-toolbar {
+    min-height: 50px;
+  }
+
+  .search-wrap {
+    height: 46px;
+  }
+
+  .search-wrap input {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .clear-search {
+    width: 40px;
+    height: 40px;
+  }
+
+  .results-toolbar {
+    min-height: 46px;
+    gap: var(--spacing-figma-xs);
+    margin: 0 0 var(--spacing-figma-xxs);
+  }
+
+  .results-toolbar p {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .reset-button {
+    min-height: 40px;
+    flex: 0 0 auto;
+    padding-inline: var(--spacing-figma-xs);
+    font-size: 11px;
+  }
+
+  .category-overview-heading {
+    margin: var(--spacing-figma-xxs) var(--spacing-figma-hair) var(--spacing-figma-xs);
+  }
+
+  .category-map {
+    display: flex;
+    flex-direction: row;
+    gap: var(--spacing-figma-xxs);
+    padding: var(--spacing-figma-hair) var(--spacing-figma-hair) var(--spacing-figma-xs);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-figma-hairline) transparent;
+  }
+
+  .category-map-card,
+  .category-map-card.category-map-all {
+    min-width: 140px;
+    width: max-content;
+    max-width: min(76vw, 280px);
+    min-height: 48px;
+    height: auto;
+    flex: 0 0 auto;
+    grid-template-columns: 25px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    margin: 0;
+    padding: var(--spacing-figma-xxs);
+    column-gap: var(--spacing-figma-xxs);
+    scroll-snap-align: start;
+    touch-action: manipulation;
+  }
+
+  .category-map-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .category-map-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .category-map-copy {
+    min-width: 0;
+  }
+
+  .category-map-name {
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .category-map-purpose,
+  .category-map-meter {
+    display: none;
+  }
+
+  .category-map-count {
+    min-width: 22px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .tag-filter-section {
+    margin-top: var(--spacing-figma-xs);
+    padding: var(--spacing-figma-xs) var(--spacing-figma-hair) 0;
+  }
+
+  .tag-filter-header .clear-tags,
+  .desktop-tag-list {
+    display: none;
+  }
+
+  .tag-toggle {
+    width: 100%;
+    min-height: 48px;
+    justify-content: flex-start;
+    padding-inline: var(--spacing-figma-xs);
+    border: 1px solid var(--color-figma-hairline);
+    border-radius: var(--radius-figma-md);
+    background: var(--color-figma-canvas);
+    font-size: 14px;
+  }
+
+  .tag-toggle > svg {
+    margin-left: auto;
+  }
+
+  .tag-toggle:hover,
+  .tag-toggle.is-open {
+    background: var(--color-figma-surface-soft);
+  }
+
+  .mobile-active-tags {
+    display: flex;
+    gap: var(--spacing-figma-xxs);
+    margin-top: var(--spacing-figma-xxs);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .mobile-active-tags button {
+    display: inline-flex;
+    min-height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--spacing-figma-xxs);
+    padding-inline: var(--spacing-figma-sm);
+    border: 1px solid var(--color-figma-hairline);
+    border-radius: var(--radius-figma-pill);
+    color: var(--color-figma-ink);
+    background: var(--color-figma-canvas);
+    font-size: 12px;
+    touch-action: manipulation;
+  }
+
+  .mobile-active-tags svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .mobile-tag-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 560px);
+    max-width: none;
+    max-height: min(78dvh, 680px);
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-figma-hairline);
+    border-bottom: 0;
+    border-radius: var(--radius-figma-xl) var(--radius-figma-xl) 0 0;
+    color: var(--color-figma-ink);
+    background: var(--color-figma-canvas);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.14);
+  }
+
+  .mobile-tag-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .mobile-tag-sheet {
+    display: flex;
+    max-height: min(78dvh, 680px);
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-tag-sheet-header {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-figma-sm);
+    padding: var(--spacing-figma-sm) var(--spacing-figma-lg);
+    border-bottom: 1px solid var(--color-figma-hairline-soft);
+  }
+
+  .mobile-tag-sheet-header .eyebrow {
+    margin: 0 0 var(--spacing-figma-xxs);
+    font-size: 9px;
+  }
+
+  .mobile-tag-sheet-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .mobile-tag-sheet-header > button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 1px solid var(--color-figma-hairline);
+    border-radius: var(--radius-figma-full);
+    color: var(--color-figma-ink);
+    background: var(--color-figma-canvas);
+  }
+
+  .mobile-tag-sheet-header > button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mobile-tag-options {
+    max-height: min(42dvh, 360px);
+    min-height: 0;
+    flex: 0 1 auto;
+    align-content: start;
+    gap: var(--spacing-figma-xs);
+    margin: 0;
+    padding: var(--spacing-figma-md) var(--spacing-figma-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .mobile-tag-options .tag-chip {
+    min-height: 44px;
+    gap: var(--spacing-figma-xs);
+    padding-inline: var(--spacing-figma-md);
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+
+  .mobile-tag-sheet-footer {
+    display: grid;
+    grid-template-columns: minmax(88px, 0.7fr) minmax(0, 1.5fr);
+    gap: var(--spacing-figma-sm);
+    padding: var(--spacing-figma-sm) var(--spacing-figma-lg);
+    border-top: 1px solid var(--color-figma-hairline-soft);
+    background: var(--color-figma-canvas);
+  }
+
+  .mobile-tag-sheet-footer form {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mobile-tag-clear,
+  .mobile-tag-apply {
+    width: 100%;
+    min-height: 48px;
+    border-radius: var(--radius-figma-pill);
+    font-size: 14px;
+    font-weight: 550;
+    touch-action: manipulation;
+  }
+
+  .mobile-tag-clear {
+    border: 1px solid var(--color-figma-hairline);
+    color: var(--color-figma-ink);
+    background: var(--color-figma-canvas);
+  }
+
+  .mobile-tag-apply {
+    border: 1px solid var(--color-figma-primary);
+    color: var(--color-figma-on-primary);
+    background: var(--color-figma-primary);
+  }
+
+  .mobile-tag-sheet-footer button:focus-visible,
+  .mobile-tag-sheet-header button:focus-visible {
+    outline: 2px solid var(--color-figma-ink);
+    outline-offset: 2px;
+  }
+
+  .tag-chip {
+    min-height: 40px;
+    gap: var(--spacing-figma-xxs);
+    padding-inline: var(--spacing-figma-xs);
+    font-size: 11px;
+    touch-action: manipulation;
+  }
+
+  .category-map:focus-visible,
+  .tag-list:focus-visible {
+    outline: 2px solid var(--color-figma-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .category-map {
+    grid-template-rows: repeat(2, minmax(48px, auto));
+    grid-auto-columns: minmax(140px, 46vw);
+  }
+}
