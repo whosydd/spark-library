@@ -11,7 +11,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Spark Library — 设计灵感资源库' },
+      { title: 'SparkDot — 设计灵感资源库' },
       {
         name: 'description',
         content: '把精选的 UI 组件、动效、配色与设计灵感收进一个可搜索的资源库。',

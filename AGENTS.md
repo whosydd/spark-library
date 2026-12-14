@@ -14,7 +14,7 @@ Single-context domain docs use root `GLOSSARY.md` and `docs/adr/`. See `docs/age
 
 ### Design system
 
-Follow the Spark Library adaptation in `DESIGN.md` for UI direction. Use `src/figma-tokens.css` for the Figma color palette and pastel category accents.
+Follow the SparkDot adaptation in `DESIGN.md` for UI direction. Use `src/figma-tokens.css` for the Figma color palette and pastel category accents.
 
 ## Pull requests
 
