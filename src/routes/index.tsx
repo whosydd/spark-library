@@ -210,11 +210,11 @@ function LibraryPage() {
     <div className="app-shell">
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="/" aria-label="Spark Library 首页">
+          <a className="brand" href="/" aria-label="SparkDot 首页">
             <span className="brand-mark" aria-hidden="true">
               <SparkIcon />
             </span>
-            <span className="brand-name">spark<span>library</span></span>
+            <span className="brand-name">Spark<span>Dot</span></span>
           </a>
           <a className="header-jump" href="#directory">探索资源库 <ArrowDownIcon /></a>
           <div className="header-count"><span className="live-dot" />{sites.length} 个精选站点</div>
@@ -253,7 +253,7 @@ function LibraryPage() {
         <section className="directory" id="directory" aria-labelledby="directory-title">
           <div className="directory-heading page-width">
             <div>
-              <p className="section-kicker">SPARK LIBRARY <span>/ WORKSPACE</span></p>
+              <p className="section-kicker">SPARKDOT <span>/ WORKSPACE</span></p>
               <h2 id="directory-title">资源库<span className="heading-dot">.</span></h2>
             </div>
             <div className="workspace-summary">
@@ -423,7 +423,7 @@ function LibraryPage() {
       <footer className="site-footer page-width">
         <a className="brand footer-brand" href="/">
           <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-          <span className="brand-name">spark<span>library</span></span>
+          <span className="brand-name">Spark<span>Dot</span></span>
         </a>
         <p>为每一次创造，收藏一点好灵感。</p>
         <span className="footer-count">{sites.length} SITES · {categories.length} CATEGORIES</span>
