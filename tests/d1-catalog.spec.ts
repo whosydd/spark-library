@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { expect, test } from '@playwright/test'
+import { runLocalD1Sql } from './helpers/local-d1'
 
 type ExpectedSite = {
   id: string
@@ -75,6 +76,25 @@ function runInit(args: string[]) {
   })
 }
 
+function sqlString(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`
+}
+
+function insertSiteSql(site: ExpectedSite): string {
+  const values = [
+    sqlString(site.id),
+    sqlString(site.name),
+    sqlString(site.url),
+    sqlString(site.domain),
+    sqlString(site.category),
+    sqlString(site.description),
+    sqlString(site.useCase),
+    sqlString(JSON.stringify(site.tags)),
+    site.paid ? 1 : 0,
+  ]
+  return `INSERT OR REPLACE INTO sites (${siteColumns.join(', ')}) VALUES (${values.join(', ')})`
+}
+
 test('rejects a catalog whose Site count is not 295 before touching local D1', () => {
   expect(sites.length).toBe(expectedSiteCount)
   const persistTo = join(createTempDirectory(), 'state')
@@ -130,6 +150,32 @@ test('lists both Sites when normalized URLs conflict', () => {
   expect(result.stderr).toContain(String(first.id))
   expect(result.stderr).toContain(String(second.id))
   expect(existsSync(persistTo)).toBe(false)
+})
+
+test('serves the library and search results from the isolated local D1 catalog', async ({ page }) => {
+  await page.route('https://image.thum.io/**', (route) => route.abort())
+  const target = sites.find((site) => site.name === 'RealFaviconGenerator')
+  expect(target).toBeDefined()
+
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('article')).toHaveCount(expectedSiteCount)
+
+  try {
+    await runLocalD1Sql(`DELETE FROM sites WHERE id = ${sqlString(target!.id)}`)
+
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(page.getByRole('article')).toHaveCount(expectedSiteCount - 1)
+    await expect(page.getByRole('heading', { name: target!.name, exact: true })).toHaveCount(0)
+
+    await page.getByRole('searchbox', { name: '搜索站点' }).fill('realfavicongenerator')
+    await expect(page.getByRole('heading', { name: '还没有找到匹配的资源' })).toBeVisible()
+  } finally {
+    await runLocalD1Sql(insertSiteSql(target!))
+  }
+
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('article')).toHaveCount(expectedSiteCount)
+  await expect(page.getByRole('heading', { name: target!.name, exact: true })).toBeVisible()
 })
 
 test('initializes local D1 from migrations, re-initializes stale state idempotently, and preserves Site fields', () => {

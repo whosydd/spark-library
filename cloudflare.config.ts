@@ -1,4 +1,4 @@
-import { defineConfig } from 'cf/config'
+import { bindings, defineConfig } from 'cf/config'
 
 /**
  * Worker names for the modes the app is built and deployed in. The mode is
@@ -11,6 +11,8 @@ const workerNames = {
   production: 'sparkdot',
 } as const
 
+const localDatabaseId = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
+
 export default defineConfig((ctx) => {
   const mode = ctx.mode ?? 'production'
 
@@ -21,6 +23,9 @@ export default defineConfig((ctx) => {
       compatibilityFlags: ['nodejs_compat'],
       entrypoint: '@tanstack/react-start/server-entry',
       observability: { enabled: true },
+      env: {
+        CATALOG_DB: bindings.d1({ id: localDatabaseId }),
+      },
     },
   }
 })
