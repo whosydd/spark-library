@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectNoHorizontalOverflow } from './helpers/mobile-layout'
 
-const baseURL = 'http://127.0.0.1:3000'
-
-test('shows mobile categories in one scrollable row and applies tags from a bottom sheet', async ({ browser }) => {
+test('shows mobile categories in one scrollable row and applies tags from a bottom sheet', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },
@@ -86,7 +84,7 @@ test('shows mobile categories in one scrollable row and applies tags from a bott
   await context.close()
 })
 
-test('keeps mobile category choices available while browsing deep in the catalog', async ({ browser }) => {
+test('keeps mobile category choices available while browsing deep in the catalog', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },
@@ -117,7 +115,7 @@ test('keeps mobile category choices available while browsing deep in the catalog
   await context.close()
 })
 
-test('keeps mobile filters reachable and preserves catalog behavior at phone, tablet, and desktop widths', async ({ browser }) => {
+test('keeps mobile filters reachable and preserves catalog behavior at phone, tablet, and desktop widths', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },
@@ -246,7 +244,7 @@ test('keeps mobile filters reachable and preserves catalog behavior at phone, ta
   expect((await clearAll.boundingBox())?.height).toBeGreaterThanOrEqual(40)
   await expectNoHorizontalOverflow(page, 320)
   await clearAll.tap()
-  await expect(page).toHaveURL(`${baseURL}/`)
+  await expect(page).toHaveURL(`${baseURL!}/`)
   await expect(search).toHaveValue('')
   await expect(page.getByRole('article')).toHaveCount(295)
 

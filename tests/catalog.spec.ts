@@ -64,6 +64,7 @@ test('combines category, multiple tags, and search across reloads', async ({ pag
 })
 
 test('clears combined filters from an empty state and restores the catalog', async ({ page }) => {
+  const origin = new URL(page.url()).origin
   await page.getByRole('button', { name: /^工具 / }).click()
   await page.getByRole('button', { name: /功能标签/ }).click()
   await page.getByRole('button', { name: /^白板 \d+$/ }).click()
@@ -73,7 +74,7 @@ test('clears combined filters from an empty state and restores the catalog', asy
   await expect(page.getByRole('button', { name: '清除筛选' })).toBeVisible()
   await page.getByRole('button', { name: '清除筛选' }).click()
 
-  await expect(page).toHaveURL('http://127.0.0.1:3000/')
+  await expect(page).toHaveURL(`${origin}/`)
   await expect(page.getByRole('searchbox', { name: '搜索站点' })).toHaveValue('')
   await expect(page.getByRole('article')).toHaveCount(295)
 })
