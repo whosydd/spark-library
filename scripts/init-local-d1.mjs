@@ -9,7 +9,7 @@ const migrationsDirectory = join(projectRoot, 'migrations')
 const defaultInputPath = join(projectRoot, 'src', 'data', 'sites.json')
 export const CF_BIN = join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
 
-const EXPECTED_SITE_COUNT = 295
+export const EXPECTED_SITE_COUNT = 295
 export const LOCAL_DATABASE_ID = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
 
 const requiredTextFields = [
@@ -278,13 +278,17 @@ function executeSql(sql, persistTo) {
   return parseCfJsonResults(stdout)
 }
 
-function queryRows(sql, persistTo) {
-  const [result] = executeSql(sql, persistTo)
+export function rowsToObjects(result) {
   const columns = result?.results?.columns ?? []
   const rows = result?.results?.rows ?? []
   return rows.map((row) =>
     Object.fromEntries(columns.map((column, index) => [column, row[index]])),
   )
+}
+
+function queryRows(sql, persistTo) {
+  const [result] = executeSql(sql, persistTo)
+  return rowsToObjects(result)
 }
 
 function applyMigrations(persistTo) {

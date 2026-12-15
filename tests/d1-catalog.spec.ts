@@ -23,13 +23,17 @@ const sites = JSON.parse(
   readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8'),
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
-const { CF_BIN: cfBin, LOCAL_DATABASE_ID: localDatabaseId } = (await import(
-  pathToFileURL(initScript).href
-)) as {
+const {
+  CF_BIN: cfBin,
+  EXPECTED_SITE_COUNT: expectedSiteCount,
+  LOCAL_DATABASE_ID: localDatabaseId,
+  rowsToObjects,
+} = (await import(pathToFileURL(initScript).href)) as {
   CF_BIN: string
+  EXPECTED_SITE_COUNT: number
   LOCAL_DATABASE_ID: string
+  rowsToObjects: (result: unknown) => Record<string, unknown>[]
 }
-const expectedSiteCount = 295
 
 type MutableSite = Record<string, unknown>
 
@@ -68,14 +72,15 @@ function runInit(args: string[]) {
 }
 
 test('rejects a catalog whose Site count is not 295 before touching local D1', () => {
+  expect(sites.length).toBe(expectedSiteCount)
   const persistTo = join(createTempDirectory(), 'state')
   const inputPath = writeFixture(cloneSites().slice(0, expectedSiteCount - 1))
 
   const result = runInit(['--input', inputPath, '--persist-to', persistTo])
 
   expect(result.status).not.toBe(0)
-  expect(result.stderr).toContain('294')
-  expect(result.stderr).toContain('295')
+  expect(result.stderr).toContain(String(expectedSiteCount - 1))
+  expect(result.stderr).toContain(String(expectedSiteCount))
   expect(existsSync(persistTo)).toBe(false)
 })
 
@@ -107,13 +112,22 @@ test('lists both Sites when normalized URLs conflict', () => {
   const catalog = cloneSites()
   const first = catalog[0]
   const second = catalog[1]
-  second.url = 'https://WWW.UI.SHADCN.COM/'
+  const firstUrl = new URL(String(first.url))
+  const normalizedFirstUrl = `${firstUrl.protocol}//${firstUrl.hostname
+    .toLowerCase()
+    .replace(/^www\./, '')}${firstUrl.port ? `:${firstUrl.port}` : ''}${firstUrl.pathname.replace(
+    /\/+$/,
+    '',
+  )}${firstUrl.search}`
+  const conflictHost = `www.${firstUrl.hostname.replace(/^www\./i, '')}`.toUpperCase()
+  const conflictPath = `${firstUrl.pathname.replace(/\/+$/, '')}/`
+  second.url = `${firstUrl.protocol.toUpperCase()}//${conflictHost}${firstUrl.port ? `:${firstUrl.port}` : ''}${conflictPath}${firstUrl.search}`
   const inputPath = writeFixture(catalog)
 
   const result = runInit(['--input', inputPath, '--persist-to', persistTo])
 
   expect(result.status).not.toBe(0)
-  expect(result.stderr).toContain('https://ui.shadcn.com')
+  expect(result.stderr).toContain(normalizedFirstUrl)
   expect(result.stderr).toContain(String(first.id))
   expect(result.stderr).toContain(String(second.id))
   expect(existsSync(persistTo)).toBe(false)
@@ -160,14 +174,7 @@ test('initializes local D1 from migrations, re-initializes stale state idempoten
   expect(queryResults).toHaveLength(1)
   expect(queryResults[0].success).toBe(true)
 
-  const { columns, rows } = queryResults[0].results
-  const storedSites = rows.map(
-    (row) =>
-      Object.fromEntries(columns.map((column, index) => [column, row[index]])) as Record<
-        string,
-        unknown
-      >,
-  )
+  const storedSites = rowsToObjects(queryResults[0])
   expect(storedSites).toHaveLength(expectedSiteCount)
   expect(new Set(storedSites.map((site) => site.id)).size).toBe(expectedSiteCount)
   expect(new Set(storedSites.map((site) => site.url)).size).toBe(expectedSiteCount)
