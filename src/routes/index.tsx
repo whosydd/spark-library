@@ -65,7 +65,41 @@ export const Route = createFileRoute('/')({
   loader: () => getCatalog(),
   head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
+  errorComponent: CatalogUnavailable,
 })
+
+function CatalogUnavailable() {
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="header-inner">
+          <a className="brand" href="/" aria-label="SparkDot 首页">
+            <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
+            <span className="brand-name">Spark<span>Dot</span></span>
+          </a>
+        </div>
+      </header>
+      <main className="catalog-unavailable page-width">
+        <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-unavailable-title">
+          <span className="catalog-unavailable-icon" aria-hidden="true"><AlertIcon /></span>
+          <p className="section-kicker">CATALOG UNAVAILABLE</p>
+          <h1 id="catalog-unavailable-title">资源库暂时无法加载</h1>
+          <p>服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。</p>
+          <button className="catalog-unavailable-retry" type="button" onClick={() => window.location.reload()}>
+            刷新重试
+          </button>
+        </section>
+      </main>
+      <footer className="site-footer page-width">
+        <a className="brand footer-brand" href="/">
+          <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
+          <span className="brand-name">Spark<span>Dot</span></span>
+        </a>
+        <p>为每一次创造，收藏一点好灵感。</p>
+      </footer>
+    </div>
+  )
+}
 
 function LibraryPage() {
   const sites = Route.useLoaderData()
@@ -771,6 +805,15 @@ function LivePreviewDialog({ site, onClose }: { site: Site; onClose: () => void 
         </div>
       </div>
     </dialog>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 7.5v5.5m0 3.5v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
   )
 }
 
