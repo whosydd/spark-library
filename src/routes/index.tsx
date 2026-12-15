@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, TouchEvent } from 'react'
+import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
 import type { Site } from '../catalog/site'
@@ -69,7 +69,8 @@ export const Route = createFileRoute('/')({
   loader: async (): Promise<CatalogState> => {
     try {
       return { status: 'available', sites: await getCatalog() }
-    } catch {
+    } catch (error) {
+      console.error('Catalog unavailable', error)
       return { status: 'unavailable' }
     }
   },
@@ -87,6 +88,7 @@ function LibraryPage() {
 function CatalogUnavailable() {
   return (
     <CatalogFailure
+      kicker="CATALOG UNAVAILABLE"
       title="资源库暂时无法加载"
       description="服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。"
     />
@@ -96,42 +98,60 @@ function CatalogUnavailable() {
 function CatalogRouteError() {
   return (
     <CatalogFailure
+      kicker="PAGE UNAVAILABLE"
       title="页面暂时无法加载"
       description="页面遇到了意外问题，请稍后刷新页面重试。"
     />
   )
 }
 
-function CatalogFailure({ title, description }: { title: string; description: string }) {
+function CatalogFailure({ kicker, title, description }: { kicker: string; title: string; description: string }) {
   return (
     <div className="app-shell catalog-unavailable-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href="/" aria-label="SparkDot 首页">
-            <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-            <span className="brand-name">Spark<span>Dot</span></span>
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
       <main className="catalog-unavailable page-width">
-        <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-unavailable-title">
+        <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-failure-title">
           <span className="catalog-unavailable-icon" aria-hidden="true"><AlertIcon /></span>
-          <p className="section-kicker">CATALOG UNAVAILABLE</p>
-          <h1 id="catalog-unavailable-title">{title}</h1>
+          <p className="section-kicker">{kicker}</p>
+          <h1 id="catalog-failure-title">{title}</h1>
           <p>{description}</p>
           <button className="catalog-unavailable-retry" type="button" onClick={() => window.location.reload()}>
             刷新重试
           </button>
         </section>
       </main>
-      <footer className="site-footer page-width">
-        <a className="brand footer-brand" href="/">
-          <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-          <span className="brand-name">Spark<span>Dot</span></span>
-        </a>
-        <p>为每一次创造，收藏一点好灵感。</p>
-      </footer>
+      <SiteFooter />
     </div>
+  )
+}
+
+function BrandLockup({ footer = false }: { footer?: boolean }) {
+  return (
+    <a className={footer ? 'brand footer-brand' : 'brand'} href="/" aria-label={footer ? undefined : 'SparkDot 首页'}>
+      <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
+      <span className="brand-name">Spark<span>Dot</span></span>
+    </a>
+  )
+}
+
+function SiteHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <BrandLockup />
+        {children}
+      </div>
+    </header>
+  )
+}
+
+function SiteFooter({ children }: { children?: ReactNode }) {
+  return (
+    <footer className="site-footer page-width">
+      <BrandLockup footer />
+      <p>为每一次创造，收藏一点好灵感。</p>
+      {children}
+    </footer>
   )
 }
 
@@ -278,18 +298,10 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
 
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href="/" aria-label="SparkDot 首页">
-            <span className="brand-mark" aria-hidden="true">
-              <SparkIcon />
-            </span>
-            <span className="brand-name">Spark<span>Dot</span></span>
-          </a>
-          <a className="header-jump" href="#directory">探索资源库 <ArrowDownIcon /></a>
-          <div className="header-count"><span className="live-dot" />{sites.length} 个精选站点</div>
-        </div>
-      </header>
+      <SiteHeader>
+        <a className="header-jump" href="#directory">探索资源库 <ArrowDownIcon /></a>
+        <div className="header-count"><span className="live-dot" />{sites.length} 个精选站点</div>
+      </SiteHeader>
 
       <main>
         {!hasFilters && (
@@ -496,14 +508,9 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
       </main>
 
       {previewSite && <LivePreviewDialog site={previewSite} onClose={() => setPreviewSite(null)} />}
-      <footer className="site-footer page-width">
-        <a className="brand footer-brand" href="/">
-          <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-          <span className="brand-name">Spark<span>Dot</span></span>
-        </a>
-        <p>为每一次创造，收藏一点好灵感。</p>
+      <SiteFooter>
         <span className="footer-count">{sites.length} SITES · {categories.length} CATEGORIES</span>
-      </footer>
+      </SiteFooter>
     </div>
   )
 }
