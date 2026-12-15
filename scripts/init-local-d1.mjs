@@ -12,37 +12,20 @@ export const CF_BIN = join(projectRoot, 'node_modules', '.bin', process.platform
 export const EXPECTED_SITE_COUNT = 295
 export const LOCAL_DATABASE_ID = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
 
-const requiredTextFields = [
-  'id',
-  'name',
-  'url',
-  'domain',
-  'category',
-  'description',
-  'useCase',
+const siteFields = [
+  { key: 'id', column: 'id', kind: 'text' },
+  { key: 'name', column: 'name', kind: 'text' },
+  { key: 'url', column: 'url', kind: 'text' },
+  { key: 'domain', column: 'domain', kind: 'text' },
+  { key: 'category', column: 'category', kind: 'text' },
+  { key: 'description', column: 'description', kind: 'text' },
+  { key: 'useCase', column: 'use_case', kind: 'text' },
+  { key: 'tags', column: 'tags', kind: 'tags' },
+  { key: 'paid', column: 'paid', kind: 'paid' },
 ]
 
-const siteColumns = [
-  'id',
-  'name',
-  'url',
-  'domain',
-  'category',
-  'description',
-  'use_case',
-  'tags',
-  'paid',
-]
-
-const upsertClause = `ON CONFLICT(id) DO UPDATE SET
-  name = excluded.name,
-  url = excluded.url,
-  domain = excluded.domain,
-  category = excluded.category,
-  description = excluded.description,
-  use_case = excluded.use_case,
-  tags = excluded.tags,
-  paid = excluded.paid`
+const requiredTextFields = siteFields.filter((field) => field.kind === 'text')
+export const SITE_COLUMNS = siteFields.map((field) => field.column)
 
 const usage = `Usage: node scripts/init-local-d1.mjs [options]
 
@@ -62,7 +45,7 @@ function siteLabel(site, index) {
   return `site #${index + 1} ${name} (${id})`
 }
 
-function normalizeUrl(rawUrl) {
+export function normalizeUrl(rawUrl) {
   const url = new URL(rawUrl)
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`unsupported protocol "${url.protocol}"`)
@@ -94,9 +77,9 @@ function validateCatalogSites(catalog) {
     }
 
     for (const field of requiredTextFields) {
-      const value = site[field]
+      const value = site[field.key]
       if (typeof value !== 'string' || value.trim().length === 0) {
-        issues.push(`${label}: missing required field "${field}"`)
+        issues.push(`${label}: missing required field "${field.key}"`)
       }
     }
 
@@ -151,6 +134,12 @@ function sqlLiteral(value) {
   return `'${String(value).replace(/'/g, "''")}'`
 }
 
+function siteValue(site, field) {
+  if (field.kind === 'tags') return JSON.stringify(site.tags)
+  if (field.kind === 'paid') return site.paid ? 1 : 0
+  return site[field.key]
+}
+
 function buildImportSql(sites) {
   const maxStatementBytes = 40_000
   const statements = ['DELETE FROM sites']
@@ -160,24 +149,14 @@ function buildImportSql(sites) {
   const flushRows = () => {
     if (rows.length === 0) return
     statements.push(
-      `INSERT INTO sites (${siteColumns.join(', ')}) VALUES ${rows.join(', ')} ${upsertClause}`,
+      `INSERT INTO sites (${SITE_COLUMNS.join(', ')}) VALUES ${rows.join(', ')}`,
     )
     rows = []
     statementBytes = 0
   }
 
   for (const site of sites) {
-    const values = [
-      site.id,
-      site.name,
-      site.url,
-      site.domain,
-      site.category,
-      site.description,
-      site.useCase,
-      JSON.stringify(site.tags),
-      site.paid ? 1 : 0,
-    ]
+    const values = siteFields.map((field) => siteValue(site, field))
     const row = `(${values.map(sqlLiteral).join(', ')})`
     const rowBytes = Buffer.byteLength(row)
     if (rows.length > 0 && statementBytes + rowBytes > maxStatementBytes) {

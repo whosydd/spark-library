@@ -27,11 +27,15 @@ const {
   CF_BIN: cfBin,
   EXPECTED_SITE_COUNT: expectedSiteCount,
   LOCAL_DATABASE_ID: localDatabaseId,
+  SITE_COLUMNS: siteColumns,
+  normalizeUrl,
   rowsToObjects,
 } = (await import(pathToFileURL(initScript).href)) as {
   CF_BIN: string
   EXPECTED_SITE_COUNT: number
   LOCAL_DATABASE_ID: string
+  SITE_COLUMNS: string[]
+  normalizeUrl: (rawUrl: string) => string
   rowsToObjects: (result: unknown) => Record<string, unknown>[]
 }
 
@@ -113,12 +117,7 @@ test('lists both Sites when normalized URLs conflict', () => {
   const first = catalog[0]
   const second = catalog[1]
   const firstUrl = new URL(String(first.url))
-  const normalizedFirstUrl = `${firstUrl.protocol}//${firstUrl.hostname
-    .toLowerCase()
-    .replace(/^www\./, '')}${firstUrl.port ? `:${firstUrl.port}` : ''}${firstUrl.pathname.replace(
-    /\/+$/,
-    '',
-  )}${firstUrl.search}`
+  const normalizedFirstUrl = normalizeUrl(String(first.url))
   const conflictHost = `www.${firstUrl.hostname.replace(/^www\./i, '')}`.toUpperCase()
   const conflictPath = `${firstUrl.pathname.replace(/\/+$/, '')}/`
   second.url = `${firstUrl.protocol.toUpperCase()}//${conflictHost}${firstUrl.port ? `:${firstUrl.port}` : ''}${conflictPath}${firstUrl.search}`
@@ -161,7 +160,7 @@ test('initializes local D1 from migrations, re-initializes stale state idempoten
       '--persist-to',
       persistTo,
       '--sql',
-      'SELECT id, name, url, domain, category, description, use_case, tags, paid FROM sites',
+      `SELECT ${siteColumns.join(', ')} FROM sites`,
     ],
     { cwd: projectRoot, encoding: 'utf8' },
   )
