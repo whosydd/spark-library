@@ -2,15 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
-import sites from '../data/sites.json'
+import type { Site } from '../catalog/site'
+import { getCatalog } from '../server/catalog.functions'
 
 type SearchState = {
   q?: string
   category?: string
   tags?: string[]
 }
-
-type Site = (typeof sites)[number]
 
 const featuredSelections = [
   {
@@ -31,10 +30,11 @@ const featuredSelections = [
   },
 ] satisfies Array<{ siteId: Site['id']; caption: string }>
 
-const featuredResources = featuredSelections.flatMap((selection) => {
-  const site = sites.find(({ id }) => id === selection.siteId)
-  return site ? [{ ...selection, site }] : []
-})
+const selectFeaturedSites = (sites: Site[]) =>
+  featuredSelections.flatMap((selection) => {
+    const site = sites.find(({ id }) => id === selection.siteId)
+    return site ? [{ site, caption: selection.caption }] : []
+  })
 
 const categoryPurposes: Record<string, string> = {
   '组件与区块': '找可复用的界面组件与页面区块',
@@ -62,11 +62,13 @@ const validateSearch = (search: Record<string, unknown>): SearchState => ({
 
 export const Route = createFileRoute('/')({
   validateSearch,
+  loader: () => getCatalog(),
   head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
 })
 
 function LibraryPage() {
+  const sites = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const [showAllTags, setShowAllTags] = useState(() => (search.tags?.length ?? 0) > 0)
@@ -77,6 +79,7 @@ function LibraryPage() {
   const query = search.q ?? ''
   const activeCategory = search.category ?? ''
   const activeTags = search.tags ?? []
+  const featuredSites = useMemo(() => selectFeaturedSites(sites), [sites])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 720px)')
@@ -114,7 +117,7 @@ function LibraryPage() {
       share: Math.round((count / sites.length) * 100),
       relativeSize: Math.max(5, (count / largestCategory) * 100),
     }))
-  }, [])
+  }, [sites])
 
   const tagOptions = useMemo(() => {
     const counts = new Map<string, number>()
@@ -124,7 +127,7 @@ function LibraryPage() {
     return [...counts.entries()].sort(
       ([tagA, countA], [tagB, countB]) => countB - countA || tagA.localeCompare(tagB, 'zh-CN'),
     )
-  }, [])
+  }, [sites])
 
   const filteredSites = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('zh-CN')
@@ -144,7 +147,7 @@ function LibraryPage() {
         .toLocaleLowerCase('zh-CN')
       return searchableText.includes(needle)
     })
-  }, [activeCategory, activeTags, query])
+  }, [sites, activeCategory, activeTags, query])
 
   const clearFilters = () => {
     updateSearch({ q: undefined, category: undefined, tags: undefined }, true)
@@ -222,7 +225,13 @@ function LibraryPage() {
       </header>
 
       <main>
-        {!hasFilters && <FeaturedCarousel onPreview={setPreviewSite} categories={categories} />}
+        {!hasFilters && (
+          <FeaturedCarousel
+            onPreview={setPreviewSite}
+            categories={categories}
+            featuredSites={featuredSites}
+          />
+        )}
         <section className="hero page-width" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-line" />THE CREATIVE RESOURCE INDEX</p>
@@ -435,17 +444,19 @@ function LibraryPage() {
 function FeaturedCarousel({
   onPreview,
   categories,
+  featuredSites,
 }: {
   onPreview: (site: Site) => void
   categories: Array<{ name: string; tone: number }>
+  featuredSites: Array<{ site: Site; caption: string }>
 }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
-  const activeResource = featuredResources[activeIndex]
+  const activeResource = featuredSites[activeIndex]
   const categoryTone = categories.find(({ name }) => name === activeResource.site.category)?.tone ?? 0
 
   const showResource = (index: number) => {
-    setActiveIndex((index + featuredResources.length) % featuredResources.length)
+    setActiveIndex((index + featuredSites.length) % featuredSites.length)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -491,7 +502,7 @@ function FeaturedCarousel({
           <p className="featured-eyebrow">CURATED FOR CREATORS</p>
           <h2>本周精选<span>.</span></h2>
         </div>
-        <span className="featured-count">{String(activeIndex + 1).padStart(2, '0')} / {String(featuredResources.length).padStart(2, '0')}</span>
+        <span className="featured-count">{String(activeIndex + 1).padStart(2, '0')} / {String(featuredSites.length).padStart(2, '0')}</span>
       </div>
 
       <article
@@ -528,13 +539,13 @@ function FeaturedCarousel({
           </button>
         </div>
         <div className="featured-pagination" role="group" aria-label="选择精选资源">
-          {featuredResources.map(({ site }) => (
+          {featuredSites.map(({ site }) => (
             <button
               key={site.id}
               type="button"
               aria-label={`显示精选资源：${site.name}`}
               aria-pressed={site.id === activeResource.site.id}
-              onClick={() => showResource(featuredResources.findIndex((resource) => resource.site.id === site.id))}
+              onClick={() => showResource(featuredSites.findIndex((resource) => resource.site.id === site.id))}
             >
               <span aria-hidden="true" />
             </button>
