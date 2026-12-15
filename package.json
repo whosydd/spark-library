@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "deploy": "cf deploy",
     "deploy:preview": "cf deploy --mode preview",
+    "db:local:init": "node scripts/init-local-d1.mjs",
     "test": "playwright test"
   },
   "dependencies": {
