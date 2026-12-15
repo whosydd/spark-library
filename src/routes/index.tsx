@@ -30,7 +30,7 @@ const featuredSelections = [
   },
 ] satisfies Array<{ siteId: Site['id']; caption: string }>
 
-const selectFeaturedResources = (sites: Site[]) =>
+const selectFeaturedSites = (sites: Site[]) =>
   featuredSelections.flatMap((selection) => {
     const site = sites.find(({ id }) => id === selection.siteId)
     return site ? [{ site, caption: selection.caption }] : []
@@ -79,7 +79,7 @@ function LibraryPage() {
   const query = search.q ?? ''
   const activeCategory = search.category ?? ''
   const activeTags = search.tags ?? []
-  const featuredResources = useMemo(() => selectFeaturedResources(sites), [sites])
+  const featuredSites = useMemo(() => selectFeaturedSites(sites), [sites])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 720px)')
@@ -229,7 +229,7 @@ function LibraryPage() {
           <FeaturedCarousel
             onPreview={setPreviewSite}
             categories={categories}
-            featuredResources={featuredResources}
+            featuredSites={featuredSites}
           />
         )}
         <section className="hero page-width" aria-labelledby="hero-title">
@@ -444,19 +444,19 @@ function LibraryPage() {
 function FeaturedCarousel({
   onPreview,
   categories,
-  featuredResources,
+  featuredSites,
 }: {
   onPreview: (site: Site) => void
   categories: Array<{ name: string; tone: number }>
-  featuredResources: Array<{ site: Site; caption: string }>
+  featuredSites: Array<{ site: Site; caption: string }>
 }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
-  const activeResource = featuredResources[activeIndex]
+  const activeResource = featuredSites[activeIndex]
   const categoryTone = categories.find(({ name }) => name === activeResource.site.category)?.tone ?? 0
 
   const showResource = (index: number) => {
-    setActiveIndex((index + featuredResources.length) % featuredResources.length)
+    setActiveIndex((index + featuredSites.length) % featuredSites.length)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -502,7 +502,7 @@ function FeaturedCarousel({
           <p className="featured-eyebrow">CURATED FOR CREATORS</p>
           <h2>本周精选<span>.</span></h2>
         </div>
-        <span className="featured-count">{String(activeIndex + 1).padStart(2, '0')} / {String(featuredResources.length).padStart(2, '0')}</span>
+        <span className="featured-count">{String(activeIndex + 1).padStart(2, '0')} / {String(featuredSites.length).padStart(2, '0')}</span>
       </div>
 
       <article
@@ -539,13 +539,13 @@ function FeaturedCarousel({
           </button>
         </div>
         <div className="featured-pagination" role="group" aria-label="选择精选资源">
-          {featuredResources.map(({ site }) => (
+          {featuredSites.map(({ site }) => (
             <button
               key={site.id}
               type="button"
               aria-label={`显示精选资源：${site.name}`}
               aria-pressed={site.id === activeResource.site.id}
-              onClick={() => showResource(featuredResources.findIndex((resource) => resource.site.id === site.id))}
+              onClick={() => showResource(featuredSites.findIndex((resource) => resource.site.id === site.id))}
             >
               <span aria-hidden="true" />
             </button>

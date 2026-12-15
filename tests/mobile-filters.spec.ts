@@ -244,7 +244,7 @@ test('keeps mobile filters reachable and preserves catalog behavior at phone, ta
   expect((await clearAll.boundingBox())?.height).toBeGreaterThanOrEqual(40)
   await expectNoHorizontalOverflow(page, 320)
   await clearAll.tap()
-  await expect(page).toHaveURL(`${baseURL!}/`)
+  await expect(page).toHaveURL('/')
   await expect(search).toHaveValue('')
   await expect(page.getByRole('article')).toHaveCount(295)
 
