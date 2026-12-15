@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, TouchEvent } from 'react'
+import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
 import type { Site } from '../catalog/site'
@@ -10,6 +10,10 @@ type SearchState = {
   category?: string
   tags?: string[]
 }
+
+type CatalogState =
+  | { status: 'available'; sites: Site[] }
+  | { status: 'unavailable' }
 
 const featuredSelections = [
   {
@@ -62,13 +66,96 @@ const validateSearch = (search: Record<string, unknown>): SearchState => ({
 
 export const Route = createFileRoute('/')({
   validateSearch,
-  loader: () => getCatalog(),
+  loader: async (): Promise<CatalogState> => {
+    try {
+      return { status: 'available', sites: await getCatalog() }
+    } catch (error) {
+      console.error('Catalog unavailable', error)
+      return { status: 'unavailable' }
+    }
+  },
   head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
+  errorComponent: CatalogRouteError,
 })
 
 function LibraryPage() {
-  const sites = Route.useLoaderData()
+  const catalog = Route.useLoaderData()
+  if (catalog.status === 'unavailable') return <CatalogUnavailable />
+  return <LibraryCatalog sites={catalog.sites} />
+}
+
+function CatalogUnavailable() {
+  return (
+    <CatalogFailure
+      kicker="CATALOG UNAVAILABLE"
+      title="资源库暂时无法加载"
+      description="服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。"
+    />
+  )
+}
+
+function CatalogRouteError() {
+  return (
+    <CatalogFailure
+      kicker="PAGE UNAVAILABLE"
+      title="页面暂时无法加载"
+      description="页面遇到了意外问题，请稍后刷新页面重试。"
+    />
+  )
+}
+
+function CatalogFailure({ kicker, title, description }: { kicker: string; title: string; description: string }) {
+  return (
+    <div className="app-shell catalog-unavailable-shell">
+      <SiteHeader />
+      <main className="catalog-unavailable page-width">
+        <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-failure-title">
+          <span className="catalog-unavailable-icon" aria-hidden="true"><AlertIcon /></span>
+          <p className="section-kicker">{kicker}</p>
+          <h1 id="catalog-failure-title">{title}</h1>
+          <p>{description}</p>
+          <button className="catalog-unavailable-retry" type="button" onClick={() => window.location.reload()}>
+            刷新重试
+          </button>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}
+
+function BrandLockup({ footer = false }: { footer?: boolean }) {
+  return (
+    <a className={footer ? 'brand footer-brand' : 'brand'} href="/" aria-label={footer ? undefined : 'SparkDot 首页'}>
+      <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
+      <span className="brand-name">Spark<span>Dot</span></span>
+    </a>
+  )
+}
+
+function SiteHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <BrandLockup />
+        {children}
+      </div>
+    </header>
+  )
+}
+
+function SiteFooter({ children }: { children?: ReactNode }) {
+  return (
+    <footer className="site-footer page-width">
+      <BrandLockup footer />
+      <p>为每一次创造，收藏一点好灵感。</p>
+      {children}
+    </footer>
+  )
+}
+
+function LibraryCatalog({ sites }: { sites: Site[] }) {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const [showAllTags, setShowAllTags] = useState(() => (search.tags?.length ?? 0) > 0)
@@ -211,18 +298,10 @@ function LibraryPage() {
 
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href="/" aria-label="SparkDot 首页">
-            <span className="brand-mark" aria-hidden="true">
-              <SparkIcon />
-            </span>
-            <span className="brand-name">Spark<span>Dot</span></span>
-          </a>
-          <a className="header-jump" href="#directory">探索资源库 <ArrowDownIcon /></a>
-          <div className="header-count"><span className="live-dot" />{sites.length} 个精选站点</div>
-        </div>
-      </header>
+      <SiteHeader>
+        <a className="header-jump" href="#directory">探索资源库 <ArrowDownIcon /></a>
+        <div className="header-count"><span className="live-dot" />{sites.length} 个精选站点</div>
+      </SiteHeader>
 
       <main>
         {!hasFilters && (
@@ -429,14 +508,9 @@ function LibraryPage() {
       </main>
 
       {previewSite && <LivePreviewDialog site={previewSite} onClose={() => setPreviewSite(null)} />}
-      <footer className="site-footer page-width">
-        <a className="brand footer-brand" href="/">
-          <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-          <span className="brand-name">Spark<span>Dot</span></span>
-        </a>
-        <p>为每一次创造，收藏一点好灵感。</p>
+      <SiteFooter>
         <span className="footer-count">{sites.length} SITES · {categories.length} CATEGORIES</span>
-      </footer>
+      </SiteFooter>
     </div>
   )
 }
@@ -771,6 +845,15 @@ function LivePreviewDialog({ site, onClose }: { site: Site; onClose: () => void 
         </div>
       </div>
     </dialog>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 7.5v5.5m0 3.5v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
   )
 }
 
