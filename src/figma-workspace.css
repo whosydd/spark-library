@@ -1510,27 +1510,35 @@ input:focus-visible {
   padding-block: 48px;
 }
 
-.catalog-unavailable-panel {
+.catalog-unavailable-panel,
+.empty-state {
   display: flex;
-  width: min(560px, 100%);
   flex-direction: column;
   align-items: center;
+  text-align: center;
+}
+
+.catalog-unavailable-panel {
+  width: min(560px, 100%);
   padding: 48px 32px;
   border: 1px solid var(--workspace-border);
   border-radius: 24px;
   background: var(--color-figma-canvas);
-  text-align: center;
 }
 
-.catalog-unavailable-icon {
+.catalog-unavailable-icon,
+.empty-icon {
   display: grid;
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid var(--color-figma-hairline);
   border-radius: 12px;
-  color: var(--color-figma-ink);
   background: var(--color-figma-block-lilac);
+}
+
+.catalog-unavailable-icon {
+  border: 1px solid var(--color-figma-hairline);
+  color: var(--color-figma-ink);
 }
 
 .catalog-unavailable-icon svg {
@@ -1560,45 +1568,40 @@ input:focus-visible {
   text-wrap: balance;
 }
 
-.catalog-unavailable-retry {
-  min-height: 44px;
-  margin-top: 24px;
-  padding: 0 18px;
+.catalog-unavailable-retry,
+.empty-reset {
   border: 1px solid var(--color-figma-primary);
   border-radius: 9999px;
   color: var(--color-figma-on-primary);
   background: var(--color-figma-primary);
   cursor: pointer;
+}
+
+.catalog-unavailable-retry {
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 18px;
   font-size: 12px;
 }
 
-.catalog-unavailable-retry:hover {
+.catalog-unavailable-retry:hover,
+.empty-reset:hover {
   color: var(--color-figma-primary);
   background: var(--color-figma-canvas);
 }
 
 .empty-state {
-  display: flex;
   min-height: 300px;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
   padding: 42px 20px;
   border: 1px dashed #d9d9d6;
   border-radius: 8px;
   background: #fff;
-  text-align: center;
 }
 
 .empty-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
   border: 1px solid #e9e2f7;
-  border-radius: 12px;
   color: #111;
-  background: var(--color-figma-block-lilac);
 }
 
 .empty-icon svg {
@@ -1623,11 +1626,8 @@ input:focus-visible {
   min-height: 32px;
   margin-top: 16px;
   padding: 0 14px;
-  border: 1px solid #111;
-  border-radius: 9999px;
-  color: #fff;
-  background: #111;
-  cursor: pointer;
+  border-color: #111;
+  background-color: #111;
   font-size: 10px;
 }
 
