@@ -24,6 +24,7 @@ const sites = JSON.parse(
   readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8'),
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
+const remoteImportScript = join(projectRoot, 'scripts', 'import-remote-d1.mjs')
 const {
   EXPECTED_SITE_COUNT: expectedSiteCount,
   SITE_COLUMNS: siteColumns,
@@ -78,6 +79,41 @@ function runInit(args: string[]) {
     encoding: 'utf8',
   })
 }
+
+function runRemoteImport(args: string[], env: NodeJS.ProcessEnv = process.env) {
+  return spawnSync(process.execPath, [remoteImportScript, ...args], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+    env,
+  })
+}
+
+test('remote import aborts before touching D1 when no database ID is configured', () => {
+  const env = { ...process.env }
+  delete env.SPARKDOT_D1_DATABASE_ID
+
+  const result = runRemoteImport([], env)
+
+  expect(result.status).not.toBe(0)
+  expect(result.stderr).toContain('SPARKDOT_D1_DATABASE_ID')
+})
+
+test('remote import validates the Catalog before applying migrations or writing Sites', () => {
+  const broken = cloneSites()
+  broken[0].description = ''
+  const inputPath = writeFixture(broken)
+
+  const result = runRemoteImport([
+    '--database-id',
+    '00000000-0000-0000-0000-000000000000',
+    '--input',
+    inputPath,
+  ])
+
+  expect(result.status).not.toBe(0)
+  expect(result.stderr).toContain(String(broken[0].id))
+  expect(result.stderr).toContain('description')
+})
 
 test('rejects a catalog whose Site count is not 295 before touching local D1', () => {
   expect(sites.length).toBe(expectedSiteCount)

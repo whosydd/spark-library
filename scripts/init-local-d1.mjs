@@ -58,7 +58,7 @@ export function normalizeUrl(rawUrl) {
   return `${url.protocol}//${hostname}${port}${pathname}${url.search}`
 }
 
-function validateCatalogSites(catalog) {
+export function validateCatalogSites(catalog) {
   if (!Array.isArray(catalog)) {
     return ['catalog data must be a JSON array of Sites']
   }
@@ -142,7 +142,7 @@ function siteValue(site, field) {
   return site[field.key]
 }
 
-function buildImportSql(sites) {
+export function buildImportSql(sites) {
   const maxStatementBytes = 40_000
   const statements = ['DELETE FROM sites']
   let rows = []
@@ -216,7 +216,7 @@ function persistArgs(persistTo) {
   return persistTo === undefined ? [] : ['--persist-to', persistTo]
 }
 
-function runCf(args) {
+export function runCf(args) {
   if (!existsSync(CF_BIN)) {
     throw new Error(`Cloudflare CLI not found at ${CF_BIN}. Run npm install first.`)
   }
@@ -235,7 +235,7 @@ function runCf(args) {
   return result.stdout
 }
 
-function parseCfJsonResults(stdout) {
+export function parseCfJsonResults(stdout) {
   const parsed = JSON.parse(stdout)
   const results = Array.isArray(parsed) ? parsed : [parsed]
   for (const result of results) {
