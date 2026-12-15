@@ -37,7 +37,7 @@ export function normalizeUrl(rawUrl) {
   return `${url.protocol}//${hostname}${port}${pathname}${url.search}`
 }
 
-export function validateCatalogSites(catalog) {
+function validateCatalogSites(catalog) {
   if (!Array.isArray(catalog)) {
     return ['catalog data must be a JSON array of Sites']
   }
@@ -121,7 +121,7 @@ function siteValue(site, field) {
   return site[field.key]
 }
 
-export function buildImportSql(sites) {
+function buildImportSql(sites) {
   const maxStatementBytes = 40_000
   const statements = ['DELETE FROM sites']
   let rows = []
@@ -159,12 +159,12 @@ export function rowsToObjects(result) {
   )
 }
 
-export function formatPath(projectRoot, path) {
+function formatPath(projectRoot, path) {
   const relativePath = relative(projectRoot, path)
   return relativePath && !relativePath.startsWith('..') ? relativePath : path
 }
 
-export function loadCatalog(inputPath, projectRoot) {
+function loadCatalog(inputPath, projectRoot) {
   let catalog
   try {
     catalog = JSON.parse(readFileSync(inputPath, 'utf8'))
@@ -249,7 +249,7 @@ export function parseCatalogArgs(argv, {
   return options
 }
 
-export function resolveCfBin(projectRoot) {
+function resolveCfBin(projectRoot) {
   const configured = process.env.SPARKDOT_CF_BIN
   if (configured) return resolve(configured)
   return join(
@@ -373,20 +373,19 @@ export function verifyStoredSites(catalog, storedRows, targetLabel) {
   }
 }
 
-function readStoredSites(target) {
+export function readStoredSites(target) {
   const [result] = target.executeSql(
     `SELECT ${SITE_COLUMNS.join(', ')} FROM sites ORDER BY id`,
   )
   return rowsToObjects(result)
 }
 
-export function runCatalogImportCli({
+export function prepareCatalogCommand({
   projectRoot,
+  argv = process.argv.slice(2),
   usage,
   errorPrefix,
-  argv = process.argv.slice(2),
   parseOptions,
-  createTarget,
 }) {
   let options
   try {
@@ -396,12 +395,12 @@ export function runCatalogImportCli({
       `${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`,
     )
     process.exitCode = 2
-    return
+    return undefined
   }
 
   if (options.help) {
     console.log(usage)
-    return
+    return undefined
   }
 
   let catalog
@@ -412,8 +411,29 @@ export function runCatalogImportCli({
       `${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`,
     )
     process.exitCode = 1
-    return
+    return undefined
   }
+
+  return { options, catalog }
+}
+
+export function runCatalogImportCli({
+  projectRoot,
+  usage,
+  errorPrefix,
+  argv = process.argv.slice(2),
+  parseOptions,
+  createTarget,
+}) {
+  const prepared = prepareCatalogCommand({
+    projectRoot,
+    argv,
+    usage,
+    errorPrefix,
+    parseOptions,
+  })
+  if (!prepared) return
+  const { options, catalog } = prepared
 
   try {
     const target = createTarget(options)

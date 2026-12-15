@@ -3,10 +3,9 @@ import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   createRemoteD1Target,
-  loadCatalog,
   parseCatalogArgs,
-  rowsToObjects,
-  SITE_COLUMNS,
+  prepareCatalogCommand,
+  readStoredSites,
   verifyStoredSites,
 } from './d1-catalog.mjs'
 
@@ -36,12 +35,24 @@ function parseArgs(argv) {
 }
 
 function decodeHtmlAttribute(value) {
-  return value
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+  return value.replace(
+    /&(#x[0-9a-f]+|#[0-9]+|amp|quot|apos|lt|gt);/gi,
+    (entity, code) => {
+      const lowerCode = code.toLowerCase()
+      if (lowerCode === 'amp') return '&'
+      if (lowerCode === 'quot') return '"'
+      if (lowerCode === 'apos') return "'"
+      if (lowerCode === 'lt') return '<'
+      if (lowerCode === 'gt') return '>'
+      if (lowerCode.startsWith('#x')) {
+        return String.fromCodePoint(Number.parseInt(lowerCode.slice(2), 16))
+      }
+      if (lowerCode.startsWith('#')) {
+        return String.fromCodePoint(Number.parseInt(lowerCode.slice(1), 10))
+      }
+      return entity
+    },
+  )
 }
 
 function extractSiteCardUrls(html) {
@@ -92,32 +103,15 @@ function verifyHomepage(catalog, html, url) {
 }
 
 async function main() {
-  let options
-  try {
-    options = parseArgs(process.argv.slice(2))
-  } catch (error) {
-    console.error(
-      `Online Catalog verification aborted: ${error instanceof Error ? error.message : String(error)}`,
-    )
-    process.exitCode = 2
-    return
-  }
-
-  if (options.help) {
-    console.log(usage)
-    return
-  }
-
-  let catalog
-  try {
-    catalog = loadCatalog(options.inputPath, projectRoot)
-  } catch (error) {
-    console.error(
-      `Online Catalog verification aborted: ${error instanceof Error ? error.message : String(error)}`,
-    )
-    process.exitCode = 1
-    return
-  }
+  const prepared = prepareCatalogCommand({
+    projectRoot,
+    argv: process.argv.slice(2),
+    usage,
+    errorPrefix: 'Online Catalog verification',
+    parseOptions: parseArgs,
+  })
+  if (!prepared) return
+  const { options, catalog } = prepared
 
   try {
     const response = await fetch(options.url, { signal: AbortSignal.timeout(30_000) })
@@ -128,10 +122,7 @@ async function main() {
     const siteCount = verifyHomepage(catalog, html, options.url)
 
     const target = createRemoteD1Target(projectRoot, options.databaseId)
-    const [result] = target.executeSql(
-      `SELECT ${SITE_COLUMNS.join(', ')} FROM sites ORDER BY id`,
-    )
-    const storedRows = rowsToObjects(result)
+    const storedRows = readStoredSites(target)
     verifyStoredSites(catalog, storedRows, target.label)
 
     console.log(

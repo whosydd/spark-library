@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { expect, test } from '@playwright/test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { resetIsolatedLocalD1, runLocalD1Sql } from './helpers/local-d1'
 
 type ExpectedSite = {
@@ -25,25 +27,27 @@ const sites = JSON.parse(
   readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8'),
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
+const sharedD1Script = join(projectRoot, 'scripts', 'd1-catalog.mjs')
 const remoteImportScript = join(projectRoot, 'scripts', 'import-remote-d1.mjs')
 const smokeScript = join(projectRoot, 'scripts', 'verify-online-catalog.mjs')
 const {
   EXPECTED_SITE_COUNT: expectedSiteCount,
   SITE_COLUMNS: siteColumns,
-  executeSql,
   normalizeUrl,
   rowsToObjects,
   sqlLiteral,
-} = (await import(pathToFileURL(initScript).href)) as {
+} = (await import(pathToFileURL(sharedD1Script).href)) as {
   EXPECTED_SITE_COUNT: number
   SITE_COLUMNS: string[]
+  normalizeUrl: (rawUrl: string) => string
+  rowsToObjects: (result: unknown) => Record<string, unknown>[]
+  sqlLiteral: (value: unknown) => string
+}
+const { executeSql } = (await import(pathToFileURL(initScript).href)) as {
   executeSql: (sql: string, persistTo?: string) => Array<{
     success: boolean
     results: { columns: string[]; rows: unknown[][] }
   }>
-  normalizeUrl: (rawUrl: string) => string
-  rowsToObjects: (result: unknown) => Record<string, unknown>[]
-  sqlLiteral: (value: unknown) => string
 }
 
 type MutableSite = Record<string, unknown>
@@ -279,13 +283,21 @@ test('remote import rejects stored Sites that differ from the Catalog seed', () 
 test('verifies the online homepage and D1 Catalog against the seed', async () => {
   const fakeCf = createFakeCf()
   const env = fakeCfEnv(fakeCf)
-  const importResult = runRemoteImport(['--database-id', 'test-database-id'], env)
+  const catalog = cloneSites()
+  catalog[0].url = "https://example.test/a'b?x=1&y=2"
+  const inputPath = writeFixture(catalog)
+  const importResult = runRemoteImport(
+    ['--database-id', 'test-database-id', '--input', inputPath],
+    env,
+  )
   expect(importResult.status, importResult.stderr).toBe(0)
 
-  const html = `<!DOCTYPE html><html><body>${sites
+  const html = `<!DOCTYPE html><html><body>${catalog
     .map(
       (site) =>
-        `<article class="site-card tone-0"><a class="visit-link" href="${site.url}">打开网站</a></article>`,
+        `<article class="site-card tone-0">${renderToStaticMarkup(
+          createElement('a', { className: 'visit-link', href: String(site.url) }, '打开网站'),
+        )}</article>`,
     )
     .join('')}</body></html>`
   const server = createServer((_request, response) => {
@@ -304,6 +316,8 @@ test('verifies the online homepage and D1 Catalog against the seed', async () =>
         `http://127.0.0.1:${address.port}/`,
         '--database-id',
         'test-database-id',
+        '--input',
+        inputPath,
       ],
       env,
     )

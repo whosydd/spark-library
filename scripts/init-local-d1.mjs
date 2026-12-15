@@ -2,35 +2,14 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LOCAL_DATABASE_ID } from './local-d1.mjs'
 import {
-  buildImportSql,
   createCfRunner,
-  EXPECTED_SITE_COUNT,
-  normalizeUrl,
   parseCatalogArgs,
   parseCfJsonResults,
-  resolveCfBin,
-  rowsToObjects,
   runCatalogImportCli,
-  SITE_COLUMNS,
-  sqlLiteral,
-  validateCatalogSites,
 } from './d1-catalog.mjs'
-
-export {
-  LOCAL_DATABASE_ID,
-  EXPECTED_SITE_COUNT,
-  SITE_COLUMNS,
-  buildImportSql,
-  normalizeUrl,
-  parseCfJsonResults,
-  rowsToObjects,
-  sqlLiteral,
-  validateCatalogSites,
-}
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const migrationsDirectory = join(projectRoot, 'migrations')
-export const CF_BIN = resolveCfBin(projectRoot)
 
 const usage = `Usage: node scripts/init-local-d1.mjs [options]
 
