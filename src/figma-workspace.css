@@ -1586,8 +1586,11 @@ input:focus-visible {
 
 .catalog-unavailable-retry:hover,
 .empty-reset:hover {
-  color: var(--color-figma-primary);
   background: var(--color-figma-canvas);
+}
+
+.catalog-unavailable-retry:hover {
+  color: var(--color-figma-primary);
 }
 
 .empty-state {
@@ -1633,7 +1636,6 @@ input:focus-visible {
 
 .empty-reset:hover {
   color: #111;
-  background: #fff;
 }
 
 .live-preview-dialog {
