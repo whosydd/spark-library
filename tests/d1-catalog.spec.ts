@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { expect, test } from '@playwright/test'
+import { resetIsolatedLocalD1, runLocalD1Sql } from './helpers/local-d1'
 
 type ExpectedSite = {
   id: string
@@ -24,19 +25,22 @@ const sites = JSON.parse(
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
 const {
-  CF_BIN: cfBin,
   EXPECTED_SITE_COUNT: expectedSiteCount,
-  LOCAL_DATABASE_ID: localDatabaseId,
   SITE_COLUMNS: siteColumns,
+  executeSql,
   normalizeUrl,
   rowsToObjects,
+  sqlLiteral,
 } = (await import(pathToFileURL(initScript).href)) as {
-  CF_BIN: string
   EXPECTED_SITE_COUNT: number
-  LOCAL_DATABASE_ID: string
   SITE_COLUMNS: string[]
+  executeSql: (sql: string, persistTo?: string) => Array<{
+    success: boolean
+    results: { columns: string[]; rows: unknown[][] }
+  }>
   normalizeUrl: (rawUrl: string) => string
   rowsToObjects: (result: unknown) => Record<string, unknown>[]
+  sqlLiteral: (value: unknown) => string
 }
 
 type MutableSite = Record<string, unknown>
@@ -132,6 +136,58 @@ test('lists both Sites when normalized URLs conflict', () => {
   expect(existsSync(persistTo)).toBe(false)
 })
 
+test('serves the Catalog and search results from the isolated local D1', async ({ page }) => {
+  await page.route('https://image.thum.io/**', (route) => route.abort())
+  const targetIndex = sites.findIndex((site) => site.name === 'RealFaviconGenerator')
+  const target = sites[targetIndex]
+  if (!target) throw new Error('RealFaviconGenerator is missing from the catalog fixture')
+  const categoryCount = new Set(sites.map((site) => site.category)).size
+  const targetCategoryCount = sites.filter((site) => site.category === target.category).length
+  const targetTagCounts = target.tags.map((tag) => [
+    tag,
+    sites.filter((site) => site.tags.includes(tag)).length,
+  ] as const)
+
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('article')).toHaveCount(expectedSiteCount)
+
+  try {
+    await runLocalD1Sql(`DELETE FROM sites WHERE id = ${sqlLiteral(target.id)}`)
+
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(page.getByRole('article')).toHaveCount(expectedSiteCount - 1)
+    await expect(page.getByText(`${expectedSiteCount - 1} 个精选站点`).first()).toBeVisible()
+    await expect(page.getByText(`${expectedSiteCount - 1} 个已收录站点`)).toBeVisible()
+    await expect(page.getByText(`${expectedSiteCount - 1} SITES · ${categoryCount} CATEGORIES`)).toBeVisible()
+    await expect(
+      page.getByRole('group', { name: '按用途筛选站点' }).getByRole('button', {
+        name: new RegExp(`^${target.category} `),
+      }),
+    ).toContainText(String(targetCategoryCount - 1))
+
+    await page.getByRole('button', { name: '功能标签' }).click()
+    const tagGroup = page.getByRole('group', { name: '按功能标签筛选' })
+    for (const [tag, count] of targetTagCounts) {
+      const tagButton = tagGroup.getByRole('button', { name: `${tag} ${count - 1}`, exact: true })
+      if (count - 1 === 0) await expect(tagButton).toHaveCount(0)
+      else await expect(tagButton).toBeVisible()
+    }
+
+    await expect(page.getByRole('heading', { name: target.name, exact: true })).toHaveCount(0)
+    await page.getByRole('searchbox', { name: '搜索站点' }).fill('realfavicongenerator')
+    await expect(page.getByRole('heading', { name: '还没有找到匹配的资源' })).toBeVisible()
+  } finally {
+    resetIsolatedLocalD1()
+  }
+
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('article')).toHaveCount(expectedSiteCount)
+  await expect(page.getByText(`${expectedSiteCount} 个已收录站点`)).toBeVisible()
+  await expect(
+    page.getByRole('article').nth(targetIndex).getByRole('heading', { name: target.name, exact: true }),
+  ).toBeVisible()
+})
+
 test('initializes local D1 from migrations, re-initializes stale state idempotently, and preserves Site fields', () => {
   const persistTo = join(createTempDirectory(), 'state')
   const previous = cloneSites()
@@ -150,26 +206,7 @@ test('initializes local D1 from migrations, re-initializes stale state idempoten
   const secondRun = runInit(['--persist-to', persistTo])
   expect(secondRun.status, secondRun.stderr).toBe(0)
 
-  const rawQuery = spawnSync(
-    cfBin,
-    [
-      'd1',
-      'raw',
-      localDatabaseId,
-      '--local',
-      '--persist-to',
-      persistTo,
-      '--sql',
-      `SELECT ${siteColumns.join(', ')} FROM sites`,
-    ],
-    { cwd: projectRoot, encoding: 'utf8' },
-  )
-  expect(rawQuery.status, rawQuery.stderr).toBe(0)
-
-  const queryResults = JSON.parse(rawQuery.stdout) as Array<{
-    success: boolean
-    results: { columns: string[]; rows: unknown[][] }
-  }>
+  const queryResults = executeSql(`SELECT ${siteColumns.join(', ')} FROM sites`, persistTo)
   expect(queryResults).toHaveLength(1)
   expect(queryResults[0].success).toBe(true)
 

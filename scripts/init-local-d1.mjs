@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { LOCAL_DATABASE_ID } from './local-d1.mjs'
+
+export { LOCAL_DATABASE_ID }
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const migrationsDirectory = join(projectRoot, 'migrations')
@@ -10,7 +13,6 @@ const defaultInputPath = join(projectRoot, 'src', 'data', 'sites.json')
 export const CF_BIN = join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
 
 export const EXPECTED_SITE_COUNT = 295
-export const LOCAL_DATABASE_ID = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
 
 const siteFields = [
   { key: 'id', column: 'id', kind: 'text' },
@@ -129,7 +131,7 @@ function validateCatalogSites(catalog) {
   return issues
 }
 
-function sqlLiteral(value) {
+export function sqlLiteral(value) {
   if (typeof value === 'number') return String(value)
   return `'${String(value).replace(/'/g, "''")}'`
 }
@@ -244,12 +246,14 @@ function parseCfJsonResults(stdout) {
   return results
 }
 
-function executeSql(sql, persistTo) {
+export function executeSql(sql, persistTo) {
   const stdout = runCf([
     'd1',
     'raw',
     LOCAL_DATABASE_ID,
     '--local',
+    '--mode',
+    'development',
     ...persistArgs(persistTo),
     '--sql',
     sql,
@@ -277,6 +281,8 @@ function applyMigrations(persistTo) {
     'apply',
     LOCAL_DATABASE_ID,
     '--local',
+    '--mode',
+    'development',
     '--dir',
     migrationsDirectory,
     ...persistArgs(persistTo),

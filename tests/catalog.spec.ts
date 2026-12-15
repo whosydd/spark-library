@@ -1,4 +1,22 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
+
+type CatalogSite = {
+  name: string
+  url: string
+  domain: string
+  category: string
+  description: string
+  useCase: string
+  tags: string[]
+  paid: boolean
+}
+
+const sites = JSON.parse(
+  readFileSync(join(fileURLToPath(new URL('..', import.meta.url)), 'src', 'data', 'sites.json'), 'utf8'),
+) as CatalogSite[]
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://image.thum.io/**', (route) => route.abort())
@@ -23,11 +41,43 @@ test('resource cards explain their use and mark paid features', async ({ page })
     has: page.getByRole('heading', { name: 'Motion In Design', exact: true }),
   })
 
-  await expect(shadcn).toContainText('ui.shadcn.com')
-  await expect(shadcn).toContainText('把组件源码复制进你的仓库，不装 npm 依赖')
-  await expect(shadcn).toContainText('新项目起手要一套自己能改的基础件')
-  await expect(shadcn.getByRole('list', { name: '功能标签' }).getByRole('listitem')).not.toHaveCount(0)
+  const shadcnSite = sites.find((site) => site.name === 'shadcn/ui')
+  if (!shadcnSite) throw new Error('shadcn/ui is missing from the catalog fixture')
+
+  await expect(shadcn).toContainText(shadcnSite.category)
+  await expect(shadcn).toContainText(shadcnSite.domain)
+  await expect(shadcn).toContainText(shadcnSite.description)
+  await expect(shadcn).toContainText(shadcnSite.useCase)
+  await expect(shadcn.getByRole('list', { name: '功能标签' }).getByRole('listitem')).toHaveText(shadcnSite.tags)
+  await expect(shadcn.getByRole('link', { name: `打开 ${shadcnSite.name} 网站` })).toHaveAttribute('href', shadcnSite.url)
+  await expect(shadcn.getByText('付费功能')).toHaveCount(0)
   await expect(motionInDesign.getByText('付费功能')).toBeVisible()
+})
+
+test('shows catalog totals and filter counts that match the catalog data', async ({ page }) => {
+  const categoryCounts = new Map<string, number>()
+  const tagCounts = new Map<string, number>()
+  for (const site of sites) {
+    categoryCounts.set(site.category, (categoryCounts.get(site.category) ?? 0) + 1)
+    for (const tag of site.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1)
+  }
+
+  await expect(page.getByText(`${sites.length} 个精选站点`).first()).toBeVisible()
+  await expect(page.getByText(`${sites.length} 个已收录站点`)).toBeVisible()
+  await expect(page.getByText(`${sites.length} SITES · ${categoryCounts.size} CATEGORIES`)).toBeVisible()
+
+  const categoryGroup = page.getByRole('group', { name: '按用途筛选站点' })
+  await expect(categoryGroup.getByRole('button')).toHaveCount(categoryCounts.size + 1)
+  for (const [category, count] of categoryCounts) {
+    await expect(categoryGroup.getByRole('button', { name: new RegExp(`^${category} `) })).toContainText(String(count))
+  }
+
+  await page.getByRole('button', { name: '功能标签' }).click()
+  const tagGroup = page.getByRole('group', { name: '按功能标签筛选' })
+  await expect(tagGroup.getByRole('button')).toHaveCount(tagCounts.size)
+  for (const [tag, count] of tagCounts) {
+    await expect(tagGroup.getByRole('button', { name: `${tag} ${count}`, exact: true })).toBeVisible()
+  }
 })
 
 test('searches site names without case sensitivity', async ({ page }) => {
