@@ -6,10 +6,11 @@ SparkDot is a searchable directory of curated design and frontend resources.
 
 ```sh
 npm install
+npm run db:local:init
 npm run dev
 ```
 
-Open `http://localhost:3000`. The dev server runs the app in the Cloudflare Workers runtime, so behaviour matches a deployed Worker.
+Initialize the local D1 Catalog once on a fresh checkout. Open `http://localhost:3000`. The dev server runs the app in the Cloudflare Workers runtime, so behaviour matches a deployed Worker.
 
 ## Run integration tests
 
@@ -18,7 +19,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests start the Vite dev server automatically and block remote preview screenshots for deterministic runs.
+The tests start the Vite dev server against a freshly initialized isolated local D1 Catalog and block remote preview screenshots for deterministic runs.
 
 ## Deploy to Cloudflare Workers
 
@@ -41,10 +42,10 @@ Worker names are selected by build mode in `cloudflare.config.ts`:
 
 Sign in once with `npx cf auth login` before deploying. Account-specific configuration and secrets come from the deployment environment, never from the repository: keep them in `.dev.vars` locally (ignored by git) and in the deployment environment or CI secrets when deploying. `.cloudflare/` holds generated build output, local state and Worker types, and is ignored by git as well.
 
-To check that a build deploys without uploading anything, run `npx cf deploy --dry-run`.
+Set `SPARKDOT_D1_DATABASE_ID` to the matching environment's D1 database ID before building or deploying preview and production Workers so the Worker binds its environment's database. To check that a build deploys without uploading anything, run `npx cf deploy --dry-run`.
 
 ## Catalog data
 
-The catalog is stored in `src/data/sites.json`. Each entry includes its name, URL, category, description, suggested use, feature tags, and whether key features are paid. Search queries, category filters, and selected tags are reflected in the page URL.
+The Catalog is served from Cloudflare D1. `src/data/sites.json` is the import seed: each entry includes its name, URL, category, description, suggested use, feature tags, and whether key features are paid. Search queries, category filters, and selected tags are reflected in the page URL.
 
-The initial catalog was imported from the Spark Skill site collection and deduplicated by URL. Card screenshots are generated on demand by Thum.io and loaded lazily; if a screenshot cannot be fetched, the card falls back to its category illustration. To add or update an entry, edit the JSON catalog and keep the existing field shape.
+The initial Catalog was imported from the Spark Skill site collection and deduplicated by URL. Card screenshots are generated on demand by Thum.io and loaded lazily; if a screenshot cannot be fetched, the card falls back to its category illustration. To add or update an entry, edit the JSON seed, keep the existing field shape, and run `npm run db:local:init`; see `docs/d1.md` for the D1 schema and migration workflow.

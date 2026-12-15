@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
-import { prepareLocalD1StateDirectory } from './tests/helpers/local-d1'
+import { initializeIsolatedLocalD1 } from './tests/helpers/local-d1'
 
 const baseURL = 'http://127.0.0.1:3000'
-const localD1StateDirectory = prepareLocalD1StateDirectory('playwright')
+const localD1StateDirectory = initializeIsolatedLocalD1('playwright')
 process.env.SPARKDOT_D1_STATE_DIR = localD1StateDirectory
 
 export default defineConfig({

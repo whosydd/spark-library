@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from 'cf/config'
+import { LOCAL_DATABASE_ID } from './scripts/local-d1.mjs'
 
 /**
  * Worker names for the modes the app is built and deployed in. The mode is
@@ -11,10 +12,11 @@ const workerNames = {
   production: 'sparkdot',
 } as const
 
-const localDatabaseId = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
-
 export default defineConfig((ctx) => {
   const mode = ctx.mode ?? 'production'
+  const databaseId = mode === 'development'
+    ? LOCAL_DATABASE_ID
+    : process.env.SPARKDOT_D1_DATABASE_ID
 
   return {
     worker: {
@@ -24,7 +26,7 @@ export default defineConfig((ctx) => {
       entrypoint: '@tanstack/react-start/server-entry',
       observability: { enabled: true },
       env: {
-        CATALOG_DB: bindings.d1({ id: localDatabaseId }),
+        CATALOG_DB: databaseId ? bindings.d1({ id: databaseId }) : undefined,
       },
     },
   }
