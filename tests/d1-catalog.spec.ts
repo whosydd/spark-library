@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 type ExpectedSite = {
@@ -23,8 +23,12 @@ const sites = JSON.parse(
   readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8'),
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
-const cfBin = join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
-const localDatabaseId = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
+const { CF_BIN: cfBin, LOCAL_DATABASE_ID: localDatabaseId } = (await import(
+  pathToFileURL(initScript).href
+)) as {
+  CF_BIN: string
+  LOCAL_DATABASE_ID: string
+}
 const expectedSiteCount = 295
 
 type MutableSite = Record<string, unknown>
@@ -115,8 +119,17 @@ test('lists both Sites when normalized URLs conflict', () => {
   expect(existsSync(persistTo)).toBe(false)
 })
 
-test('initializes local D1 from migrations, imports 295 Sites idempotently, and preserves their fields', () => {
+test('initializes local D1 from migrations, re-initializes stale state idempotently, and preserves Site fields', () => {
   const persistTo = join(createTempDirectory(), 'state')
+  const previous = cloneSites()
+  const previousFirstUrl = previous[0].url
+  previous[0].url = previous[1].url
+  previous[1].url = previousFirstUrl
+  previous[2].id = 'legacy-site-id-for-reinit'
+  const previousInputPath = writeFixture(previous)
+
+  const initialRun = runInit(['--input', previousInputPath, '--persist-to', persistTo])
+  expect(initialRun.status, initialRun.stderr).toBe(0)
 
   const firstRun = runInit(['--persist-to', persistTo])
   expect(firstRun.status, firstRun.stderr).toBe(0)

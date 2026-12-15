@@ -7,9 +7,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const migrationsDirectory = join(projectRoot, 'migrations')
 const defaultInputPath = join(projectRoot, 'src', 'data', 'sites.json')
-const cfBin = join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
+export const CF_BIN = join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
 
-export const EXPECTED_SITE_COUNT = 295
+const EXPECTED_SITE_COUNT = 295
 export const LOCAL_DATABASE_ID = '29a1b2c3-d4e5-4f6a-8b7c-9d0e1f2a3b4c'
 
 const requiredTextFields = [
@@ -48,7 +48,7 @@ const usage = `Usage: node scripts/init-local-d1.mjs [options]
 
 Validate the Catalog data, apply migrations to the local D1 database, and
 import every Site. Re-running the command leaves the same Sites with no
-duplicate records.
+duplicate Sites.
 
 Options:
   --input <path>       Catalog JSON file (default: src/data/sites.json)
@@ -62,7 +62,7 @@ function siteLabel(site, index) {
   return `site #${index + 1} ${name} (${id})`
 }
 
-export function normalizeUrl(rawUrl) {
+function normalizeUrl(rawUrl) {
   const url = new URL(rawUrl)
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`unsupported protocol "${url.protocol}"`)
@@ -73,7 +73,7 @@ export function normalizeUrl(rawUrl) {
   return `${url.protocol}//${hostname}${port}${pathname}${url.search}`
 }
 
-export function validateCatalogSites(catalog) {
+function validateCatalogSites(catalog) {
   if (!Array.isArray(catalog)) {
     return ['catalog data must be a JSON array of Sites']
   }
@@ -151,9 +151,9 @@ function sqlLiteral(value) {
   return `'${String(value).replace(/'/g, "''")}'`
 }
 
-export function buildImportSql(sites) {
+function buildImportSql(sites) {
   const maxStatementBytes = 40_000
-  const statements = []
+  const statements = ['DELETE FROM sites']
   let rows = []
   let statementBytes = 0
 
@@ -236,10 +236,10 @@ function persistArgs(persistTo) {
 }
 
 function runCf(args) {
-  if (!existsSync(cfBin)) {
-    throw new Error(`Cloudflare CLI not found at ${cfBin}. Run npm install first.`)
+  if (!existsSync(CF_BIN)) {
+    throw new Error(`Cloudflare CLI not found at ${CF_BIN}. Run npm install first.`)
   }
-  const result = spawnSync(cfBin, args, {
+  const result = spawnSync(CF_BIN, args, {
     cwd: projectRoot,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
