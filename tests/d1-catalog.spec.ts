@@ -1,5 +1,6 @@
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFile, spawnSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -25,6 +26,7 @@ const sites = JSON.parse(
 ) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
 const remoteImportScript = join(projectRoot, 'scripts', 'import-remote-d1.mjs')
+const smokeScript = join(projectRoot, 'scripts', 'verify-online-catalog.mjs')
 const {
   EXPECTED_SITE_COUNT: expectedSiteCount,
   SITE_COLUMNS: siteColumns,
@@ -88,6 +90,107 @@ function runRemoteImport(args: string[], env: NodeJS.ProcessEnv = process.env) {
   })
 }
 
+function runNodeAsync(script: string, args: string[], env: NodeJS.ProcessEnv) {
+  return new Promise<{ stdout: string; stderr: string; status: number | null }>(
+    (resolve, reject) => {
+      execFile(
+        process.execPath,
+        [script, ...args],
+        { cwd: projectRoot, encoding: 'utf8', env },
+        (error, stdout, stderr) => {
+          if (error && typeof error.code !== 'number') {
+            reject(error)
+            return
+          }
+          resolve({ stdout, stderr, status: error ? Number(error.code) : 0 })
+        },
+      )
+    },
+  )
+}
+
+function createFakeCf() {
+  const directory = createTempDirectory()
+  const cfBin = join(directory, 'cf.mjs')
+  const statePath = join(directory, 'state.sqlite')
+  const logPath = join(directory, 'cf.log')
+  writeFileSync(
+    cfBin,
+    `#!/usr/bin/env node
+import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import process from 'node:process'
+import { DatabaseSync } from 'node:sqlite'
+
+const args = process.argv.slice(2)
+const statePath = process.env.SPARKDOT_FAKE_CF_STATE
+const logPath = process.env.SPARKDOT_FAKE_CF_LOG
+const log = (entry) => appendFileSync(logPath, JSON.stringify(entry) + '\\n')
+
+if (args[0] === 'd1' && args[1] === 'migrations' && args[2] === 'apply') {
+  const databaseId = args[3]
+  const dirIndex = args.indexOf('--dir')
+  const dir = dirIndex >= 0 ? args[dirIndex + 1] : undefined
+  log({ command: 'migrations-apply', databaseId, dir })
+  const db = new DatabaseSync(statePath)
+  if (dir) {
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.sql')).sort()) {
+      db.exec(readFileSync(join(dir, file), 'utf8'))
+    }
+  }
+  db.close()
+  console.log(JSON.stringify({ success: true }))
+} else if (args[0] === 'd1' && args[1] === 'raw') {
+  const databaseId = args[2]
+  const sqlIndex = args.indexOf('--sql')
+  const sql = sqlIndex >= 0 ? args[sqlIndex + 1] : ''
+  const db = new DatabaseSync(statePath)
+  if (sql.trim().toUpperCase().startsWith('SELECT')) {
+    const rows = db.prepare(sql).all().map((row) => ({ ...row }))
+    const columns = rows.length > 0 ? Object.keys(rows[0]) : []
+    const tamperId = process.env.SPARKDOT_FAKE_CF_TAMPER_ID
+    const tamperUrl = process.env.SPARKDOT_FAKE_CF_TAMPER_URL
+    if (tamperId && tamperUrl) {
+      const targetRow = rows.find((row) => row.id === tamperId)
+      if (targetRow) targetRow.url = tamperUrl
+    }
+    log({ command: 'raw-select', databaseId, columns })
+    console.log(JSON.stringify([{
+      success: true,
+      results: { columns, rows: rows.map((row) => columns.map((column) => row[column])) },
+    }]))
+  } else {
+    db.exec(sql)
+    log({
+      command: 'raw-write',
+      databaseId,
+      sqlPrefix: sql.slice(0, 80),
+      sqlBytes: Buffer.byteLength(sql),
+    })
+    console.log(JSON.stringify([{ success: true }]))
+  }
+  db.close()
+} else {
+  console.error('unsupported fake cf invocation', args.join(' '))
+  process.exitCode = 2
+}
+`,
+    'utf8',
+  )
+  chmodSync(cfBin, 0o755)
+  return { cfBin, statePath, logPath }
+}
+
+function fakeCfEnv(fakeCf: ReturnType<typeof createFakeCf>, extra: NodeJS.ProcessEnv = {}) {
+  return {
+    ...process.env,
+    SPARKDOT_CF_BIN: fakeCf.cfBin,
+    SPARKDOT_FAKE_CF_STATE: fakeCf.statePath,
+    SPARKDOT_FAKE_CF_LOG: fakeCf.logPath,
+    ...extra,
+  }
+}
+
 test('remote import aborts before touching D1 when no database ID is configured', () => {
   const env = { ...process.env }
   delete env.SPARKDOT_D1_DATABASE_ID
@@ -102,17 +205,118 @@ test('remote import validates the Catalog before applying migrations or writing 
   const broken = cloneSites()
   broken[0].description = ''
   const inputPath = writeFixture(broken)
+  const fakeCf = createFakeCf()
 
-  const result = runRemoteImport([
-    '--database-id',
-    '00000000-0000-0000-0000-000000000000',
-    '--input',
-    inputPath,
-  ])
+  const result = runRemoteImport(
+    ['--database-id', 'test-database-id', '--input', inputPath],
+    fakeCfEnv(fakeCf),
+  )
 
   expect(result.status).not.toBe(0)
   expect(result.stderr).toContain(String(broken[0].id))
   expect(result.stderr).toContain('description')
+  expect(existsSync(fakeCf.logPath)).toBe(false)
+})
+
+test('remote import applies migrations, verifies Sites, and re-runs idempotently', () => {
+  const fakeCf = createFakeCf()
+  const env = fakeCfEnv(fakeCf)
+
+  const firstRun = runRemoteImport(['--database-id', 'test-database-id'], env)
+  expect(firstRun.status, firstRun.stderr).toBe(0)
+  const secondRun = runRemoteImport(['--database-id=test-database-id'], env)
+  expect(secondRun.status, secondRun.stderr).toBe(0)
+
+  for (const result of [firstRun, secondRun]) {
+    expect(result.stdout).toContain(
+      'Imported 295 Sites into remote database test-database-id and verified 295 rows with unique Site URLs.',
+    )
+  }
+
+  const entries = readFileSync(fakeCf.logPath, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line) as Record<string, unknown>)
+  const migrateEntries = entries.filter((entry) => entry.command === 'migrations-apply')
+  const writeEntries = entries.filter((entry) => entry.command === 'raw-write')
+  const selectEntries = entries.filter((entry) => entry.command === 'raw-select')
+
+  expect(migrateEntries).toHaveLength(2)
+  for (const entry of migrateEntries) {
+    expect(entry).toEqual({
+      command: 'migrations-apply',
+      databaseId: 'test-database-id',
+      dir: join(projectRoot, 'migrations'),
+    })
+  }
+  expect(writeEntries).toHaveLength(2)
+  for (const entry of writeEntries) {
+    expect(entry.databaseId).toBe('test-database-id')
+    expect(entry.sqlPrefix).toContain('DELETE FROM sites')
+    expect(entry.sqlBytes).toBeGreaterThan(10_000)
+  }
+  expect(selectEntries).toHaveLength(2)
+  for (const entry of selectEntries) {
+    expect(entry.databaseId).toBe('test-database-id')
+    expect(entry.columns).toEqual(siteColumns)
+  }
+})
+
+test('remote import rejects stored Sites that differ from the Catalog seed', () => {
+  const fakeCf = createFakeCf()
+  const env = fakeCfEnv(fakeCf, {
+    SPARKDOT_FAKE_CF_TAMPER_ID: sites[0].id,
+    SPARKDOT_FAKE_CF_TAMPER_URL: sites[1].url,
+  })
+
+  const result = runRemoteImport(['--database-id', 'test-database-id'], env)
+
+  expect(result.status).not.toBe(0)
+  expect(result.stderr).toContain(String(sites[0].id))
+  expect(result.stderr).toContain('url')
+})
+
+test('verifies the online homepage and D1 Catalog against the seed', async () => {
+  const fakeCf = createFakeCf()
+  const env = fakeCfEnv(fakeCf)
+  const importResult = runRemoteImport(['--database-id', 'test-database-id'], env)
+  expect(importResult.status, importResult.stderr).toBe(0)
+
+  const html = `<!DOCTYPE html><html><body>${sites
+    .map(
+      (site) =>
+        `<article class="site-card tone-0"><a class="visit-link" href="${site.url}">打开网站</a></article>`,
+    )
+    .join('')}</body></html>`
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+    response.end(html)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+  try {
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('missing HTTP server address')
+    const result = await runNodeAsync(
+      smokeScript,
+      [
+        '--url',
+        `http://127.0.0.1:${address.port}/`,
+        '--database-id',
+        'test-database-id',
+      ],
+      env,
+    )
+
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain('Verified online Catalog')
+    expect(result.stdout).toContain('295 Site cards')
+    expect(result.stdout).toContain('Verified remote database test-database-id: 295 Sites')
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()))
+    })
+  }
 })
 
 test('rejects a catalog whose Site count is not 295 before touching local D1', () => {
