@@ -1498,9 +1498,14 @@ input:focus-visible {
   height: 12px;
 }
 
+.catalog-unavailable-shell {
+  display: flex;
+  flex-direction: column;
+}
+
 .catalog-unavailable {
   display: grid;
-  min-height: calc(100vh - 124px);
+  flex: 1;
   place-items: center;
   padding-block: 48px;
 }
@@ -1511,9 +1516,9 @@ input:focus-visible {
   flex-direction: column;
   align-items: center;
   padding: 48px 32px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--workspace-border);
   border-radius: 24px;
-  background: #fff;
+  background: var(--color-figma-canvas);
   text-align: center;
 }
 
@@ -1522,9 +1527,9 @@ input:focus-visible {
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid #e9e2f7;
+  border: 1px solid var(--color-figma-hairline);
   border-radius: 12px;
-  color: #111;
+  color: var(--color-figma-ink);
   background: var(--color-figma-block-lilac);
 }
 
@@ -1539,9 +1544,9 @@ input:focus-visible {
 
 .catalog-unavailable-panel h1 {
   margin: 0;
-  color: #111;
+  color: var(--color-figma-ink);
   font-size: 25px;
-  font-weight: 620;
+  font-weight: 540;
   letter-spacing: -0.045em;
   line-height: 1.25;
 }
@@ -1556,20 +1561,20 @@ input:focus-visible {
 }
 
 .catalog-unavailable-retry {
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 24px;
   padding: 0 18px;
-  border: 1px solid #111;
+  border: 1px solid var(--color-figma-primary);
   border-radius: 9999px;
-  color: #fff;
-  background: #111;
+  color: var(--color-figma-on-primary);
+  background: var(--color-figma-primary);
   cursor: pointer;
   font-size: 12px;
 }
 
 .catalog-unavailable-retry:hover {
-  color: #111;
-  background: #fff;
+  color: var(--color-figma-primary);
+  background: var(--color-figma-canvas);
 }
 
 .empty-state {

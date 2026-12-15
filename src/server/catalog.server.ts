@@ -31,6 +31,10 @@ export async function readCatalog(): Promise<Site[]> {
     )
     .all<SiteRow>()
 
+  if (results.length === 0) {
+    throw new Error('The Catalog contains no Sites')
+  }
+
   return results.map((row) => ({
     id: row[siteColumns.id],
     name: row[siteColumns.name],

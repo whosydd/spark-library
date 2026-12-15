@@ -11,6 +11,10 @@ type SearchState = {
   tags?: string[]
 }
 
+type CatalogState =
+  | { status: 'available'; sites: Site[] }
+  | { status: 'unavailable' }
+
 const featuredSelections = [
   {
     siteId: 'shadcn/ui-7e0a26e411',
@@ -62,15 +66,45 @@ const validateSearch = (search: Record<string, unknown>): SearchState => ({
 
 export const Route = createFileRoute('/')({
   validateSearch,
-  loader: () => getCatalog(),
+  loader: async (): Promise<CatalogState> => {
+    try {
+      return { status: 'available', sites: await getCatalog() }
+    } catch {
+      return { status: 'unavailable' }
+    }
+  },
   head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
-  errorComponent: CatalogUnavailable,
+  errorComponent: CatalogRouteError,
 })
+
+function LibraryPage() {
+  const catalog = Route.useLoaderData()
+  if (catalog.status === 'unavailable') return <CatalogUnavailable />
+  return <LibraryCatalog sites={catalog.sites} />
+}
 
 function CatalogUnavailable() {
   return (
-    <div className="app-shell">
+    <CatalogFailure
+      title="资源库暂时无法加载"
+      description="服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。"
+    />
+  )
+}
+
+function CatalogRouteError() {
+  return (
+    <CatalogFailure
+      title="页面暂时无法加载"
+      description="页面遇到了意外问题，请稍后刷新页面重试。"
+    />
+  )
+}
+
+function CatalogFailure({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="app-shell catalog-unavailable-shell">
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="/" aria-label="SparkDot 首页">
@@ -83,8 +117,8 @@ function CatalogUnavailable() {
         <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-unavailable-title">
           <span className="catalog-unavailable-icon" aria-hidden="true"><AlertIcon /></span>
           <p className="section-kicker">CATALOG UNAVAILABLE</p>
-          <h1 id="catalog-unavailable-title">资源库暂时无法加载</h1>
-          <p>服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。</p>
+          <h1 id="catalog-unavailable-title">{title}</h1>
+          <p>{description}</p>
           <button className="catalog-unavailable-retry" type="button" onClick={() => window.location.reload()}>
             刷新重试
           </button>
@@ -101,8 +135,7 @@ function CatalogUnavailable() {
   )
 }
 
-function LibraryPage() {
-  const sites = Route.useLoaderData()
+function LibraryCatalog({ sites }: { sites: Site[] }) {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const [showAllTags, setShowAllTags] = useState(() => (search.tags?.length ?? 0) > 0)
