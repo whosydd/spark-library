@@ -1,0 +1,261 @@
+---
+name: dispatch
+description: 开发一个或多个 GitHub issue：每个 issue 使用独立 git worktree，并在单个 Rex tab（window）内完成交互式 pi 实现、Claude Code 独立评审、自动修复与可配置轮次（默认 3 轮）的复查；评审 clean 后由主会话推送并创建 PR，交由 GitHub CI、Claude 最终门禁评审与自动合并，合并后处理 issue 并清理本地分支、worktree 和 tab。用于单 ticket 或多 tickets 并行开发。
+disable-model-invocation: true
+---
+
+# Dispatch：开发一个或多个 ticket
+
+输入：`/skill:dispatch <issue 编号...> [-r N]`。支持单个 ticket（如 `28`）或多个 ticket（如 `28 29`）；带轮数（如 `28 29 -r 5`）。全程用中文汇报，技术名词保留原文。`-r` 可选，表示最多评审轮数，默认 3；`N <= 3` 时忽略并仍用默认 3，只有 `N > 3` 才采用；`N > 20` 时提醒轮数过多并等待用户确认。参数为空时先询问 ticket 编号。
+
+目标结构（单个或多个 ticket 相同）：每个 ticket 只占用一个 Rex tab（window），tab 内包含该 ticket 的全部内容——交互式 pi 实现 pane、Claude Code 评审 pane、底部控制 pane；每个 ticket 使用独立 git worktree。本地评审通过后，主会话负责推送、创建 PR 并把 PR watcher 启动在同一个底部控制 pane；合并后的本地清理也收掉这个 tab。不要为评审、回传、PR 或复查另开全局 tab。
+
+技能目录位于 `.pi/skills/dispatch`（下文用 `skill_dir` 表示其绝对路径）：模板在 `prompts/`，控制器脚本在 `scripts/`。GitHub 侧工作流与说明见 `docs/agents/ci.md`。
+
+## 0. 前置检查
+
+- 解析调用参数：提取 issue 编号列表；识别可选的 `-r N`（也接受 `-r=N`）。规则：
+  - 未提供 `-r`，或 `N <= 3`：忽略该参数，`max_rounds=3`。
+  - `3 < N <= 20`：`max_rounds=N`。
+  - `N > 20`：停下并提醒用户“评审轮数过多（N 轮，超过 20）”，询问是继续使用 N，还是改小/使用默认 3；用户确认前不要创建 worktree 或启动 tab。
+  - 无法解析为整数：停下说明 `-r` 需要整数。
+- 检查命令可用：`gh`、`git`、`npm`、`jq`、`rex`、`claude`；缺失就停下说明。
+- 逐个确认 issue 无未关闭 blocker：
+  `gh issue view <n> --json number,title,body,labels,blockedBy --jq '{number,title,labels:[.labels[].name],open_blockers:[.blockedBy.nodes[]|select(.state=="OPEN")|.number]}'`
+  有 open blocker 就停下并说明，不要硬做。
+- 阅读 `AGENTS.md`、`GLOSSARY.md`、`DESIGN.md`、`docs/adr/`（如存在）、`docs/agents/*`，后续措辞与提交信息沿用领域词汇。
+- 确认主仓库没有已跟踪文件的未提交改动：`git status --porcelain --untracked-files=no` 为空；主仓库只作 `main` 基线，不在其中实现或提交。若工作区不干净，停下询问用户。
+- 记录环境变量：
+  ```sh
+  repo_root=$(git rev-parse --show-toplevel)
+  repo_name=$(basename "$repo_root")
+  repo_slug=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+  skill_dir=$(cd "$repo_root/.pi/skills/dispatch" && pwd)
+  main_block=$(rex whoami --json | jq -er '.block_id')
+  main_window_id=$(rex whoami --json | jq -er '.window_id')
+  ```
+- 确认本地存在 `main` 分支，所有 worktree 都从本地 `main` 创建。
+
+## 1. 建立独立 worktree
+
+对参数中的第 i 个 issue（i 从 1 开始）：
+
+1. 读取标题并生成 kebab-case slug：
+   ```sh
+   title=$(gh issue view "$n" --json title --jq .title)
+   slug=$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40 | sed -E 's/-+$//')
+   [ -n "$slug" ] || slug="issue"
+   branch="feat/${n}-${slug}"
+   worktree="$(dirname "$repo_root")/${repo_name}-${n}"
+   ```
+2. 如果 `$worktree` 路径已存在，或分支 `$branch` 已存在，停下并报告，不要覆盖或复用。
+3. 创建 worktree：
+   ```sh
+   git -C "$repo_root" worktree add "$worktree" -b "$branch" main
+   ```
+4. 在所有 worktree 中**并行**运行 `npm ci`（后台 job + `wait`）；任一失败就报告并停下，不要启动对应 tab。
+5. 如果 worktree 中不存在 `.pi/git`（pi 包技能缓存），从主仓库复制一份到 worktree（该目录被 `.pi/git/.gitignore` 忽略，不会提交），确保实现 pi 和 Claude 评审都能读取 `.pi/git/github.com/whosydd/pi-mattpocock-skills/...`。
+6. 记录每个 ticket 的绝对 worktree 路径。
+
+### Claude Code 信任配置
+
+Claude Code 首次在 worktree 启动前，把每个 worktree 写入 `~/.claude.json` 的 `projects.<worktree>.hasTrustDialogAccepted = true`（保留文件中的其他字段）。先备份一次原文件；文件不存在时创建 `{}`：
+
+```sh
+claude_json="$HOME/.claude.json"
+if [ -f "$claude_json" ]; then
+  cp "$claude_json" "$claude_json.bak-dispatch-$(date +%Y%m%d%H%M%S)"
+else
+  printf '{}\n' > "$claude_json"
+fi
+for w in <所有 worktree 路径>; do
+  tmp=$(mktemp "${TMPDIR:-/tmp}/claude-json.XXXXXX")
+  jq --arg p "$w" '(.projects // {}) as $pr | .projects = ($pr + {($p): (($pr[$p] // {}) + {hasTrustDialogAccepted: true})})' "$claude_json" > "$tmp" && mv "$tmp" "$claude_json"
+done
+```
+
+## 2. 每个 ticket 一个 tab（左实现 / 右评审 / 底控制）
+
+对第 i 个 ticket（i 从 1 开始）：
+
+- 端口约定：实现 `impl_port=$((3100 + i))`，评审 `review_port=$((3200 + i))`。
+- 状态目录：`state_dir="/tmp/dispatch-${repo_name}-${n}"`；启动前清空并重建：
+  ```sh
+  rm -rf "$state_dir"
+  mkdir -p "$state_dir"
+  ```
+- 从 `prompts/implement.md` 渲染实现 prompt，替换 `{{TICKET}}`、`{{WORKTREE}}`、`{{BRANCH}}`、`{{IMPL_PORT}}`：
+  ```sh
+  sed \
+    -e "s|{{TICKET}}|${n}|g" \
+    -e "s|{{WORKTREE}}|${worktree}|g" \
+    -e "s|{{BRANCH}}|${branch}|g" \
+    -e "s|{{IMPL_PORT}}|${impl_port}|g" \
+    "$skill_dir/prompts/implement.md" > "$state_dir/implement.prompt"
+  ```
+- 新建该 ticket 唯一的 tab（window），运行交互式 pi 实现会话，保存 `window_id` 与 `impl_block`：
+  ```sh
+  created=$(rex window new "ticket-${n}" -c "$worktree" --focus=false --json -- sh -c "exec pi --approve --name ticket-${n} \"\$(cat '${state_dir}/implement.prompt')\"")
+  window_id=$(printf '%s' "$created" | jq -er '.window_id')
+  impl_block=$(printf '%s' "$created" | jq -er '.block_ids[0]')
+  ```
+- 生成控制器启动脚本 `${state_dir}/run-control.sh`（路径用单引号）：
+  ```sh
+  #!/bin/bash
+  exec bash '<skill_dir>/scripts/ticket-control.sh' \
+    --ticket '<n>' --worktree '<worktree>' --branch '<branch>' \
+    --impl-block '<impl_block>' --impl-port '<impl_port>' \
+    --review-port '<review_port>' --state-dir '<state_dir>' \
+    --notify-block '<main_block>' --max-rounds '<max_rounds>'
+  ```
+- 在实现 pane 下方 split 出底部控制 pane（同一 tab，占满底部宽度），保存 `control_block`：
+  ```sh
+  control=$(rex split -b "$impl_block" --split=below --ratio=25 --label "control-${n}" --focus=false -c "$worktree" --json -- sh -c "bash '${state_dir}/run-control.sh'; echo; exec bash")
+  control_block=$(printf '%s' "$control" | jq -er '.block_ids[0]')
+  ```
+- 在 `${state_dir}/meta.env` 写入供主会话、watcher、closeout 使用的简单 `key=value` 元数据（不要放密钥）：
+  ```sh
+  cat > "${state_dir}/meta.env" <<EOF
+  ticket=${n}
+  repo=${repo_slug}
+  branch=${branch}
+  worktree=${worktree}
+  window_id=${window_id}
+  tab_label=ticket-${n}
+  impl_block=${impl_block}
+  control_block=${control_block}
+  impl_port=${impl_port}
+  review_port=${review_port}
+  state_dir=${state_dir}
+  main_block=${main_block}
+  main_window_id=${main_window_id}
+  EOF
+  ```
+- 控制器会在首次检测到实现提交后，把评审 pane split 到实现 pane 右侧（同一 tab，label `review-<n>-r1`、`review-<n>-r2`…），之后布局固定为左实现、右评审、底控制。不要为评审/回传/PR/循环另开任何 tab，也不要手工再建 watcher/relay。
+- 记录每个 ticket：tab 名、`window_id`、分支、worktree 路径、`impl_block`、`control_block`、`state_dir`。
+- 启动完所有 tab 后立即结束本轮，不要等待任何 ticket 完成；后续自动流程由各 tab 底部控制器推进。
+
+## 3. 自动评审、修复与复查
+
+`scripts/ticket-control.sh` 在底部控制 pane 内自动执行，行为如下：
+
+- 每 15 秒轮询 `git -C <worktree> rev-list --count main..HEAD`；大于 0 视为实现完成，开始第 1 轮评审。等待首个提交默认 90 分钟超时，超时写 `final.txt` 并在控制 pane 报告。
+- 每轮评审：基于 `prompts/review.md` 生成 `${state_dir}/review-r<r>.prompt`（r >= 2 时自动追加复查段落并引用上一轮报告）；关闭上一轮评审 pane，用 `rex split -b <impl_block> --split=right --ratio=45 --label review-<n>-r<r> --keep-open ... -- sh -c 'exec claude --dangerously-skip-permissions ...'` 在同一 tab 启动**新** Claude Code 会话（每轮都是新会话，不用 `--continue`/`--resume`）；等 `${state_dir}/review-r<r>.md` 大小稳定后解析最后一行 `FINDINGS: <n>`。
+- `FINDINGS: 0`（开发完成且审查没问题）→ 结束，写 `final.txt` 和 `done`，并通过 `rex send --submit -b <notify_block>` 向主会话发送 `[dispatch] ticket #<n> ... status=clean` 消息（包含分支、worktree、报告、状态文件、meta 路径）。主会话收到后进入第 4 节 PR 流程。
+- `FINDINGS > 0` 且轮次小于 `max_rounds` → 基于 `prompts/fix.md` 生成 `${state_dir}/fix-r<r>.md`，用 `rex send --submit -b <impl_block>` 通知实现 pane 立即读取并处理；等 `${state_dir}/fix-r<r>.done` 或分支出现新提交后进入下一轮。达到 `max_rounds` 轮仍有发现 → 停止并交给人处理，不自动无限循环。
+- 报告超时/缺失、缺少 `FINDINGS` 行、启动评审失败、发送修复失败等情况：不触发修复，写 `final.txt` 并在控制 pane 报告。
+- 所有终态（clean、unresolved、timeout-*、error-*）都会向主会话发送 `[dispatch] ticket #<n> 状态=<status> ...` 通知；非 clean 状态由主会话向用户报告问题，不要自行重开评审循环。
+- 结束时控制器写 `${state_dir}/final.txt`（`ticket=`、`status=`、`rounds=`、`report=`、`findings=`、`branch=`、`worktree=`、`state_dir=`、`impl_block=`、`impl_port=`、`review_port=`、`review_block=`，并从 `meta.env` 带入 `window_id=`、`tab_label=`、`control_block=`、`main_block=`、`main_window_id=`、`repo=`），touch `${state_dir}/done`，并在控制 pane 打印最终结论及报告前 60 行。每轮报告文件都保留在 `${state_dir}/review-r<r>.md`。控制器退出后 `run-control.sh` 会让底部控制 pane 回到交互式 bash，后续 PR watcher 复用它。
+
+评审 prompt 模板已包含的关键约束：
+
+- 使用 code-review skill：`.pi/git/github.com/whosydd/pi-mattpocock-skills/skills/engineering/code-review/SKILL.md`；固定点为 `main`（`git diff main...HEAD`、`git log main..HEAD --oneline`）。
+- Spec 取自 `gh issue view <n>` 全文；Standards 取自 `AGENTS.md`、`GLOSSARY.md`、`DESIGN.md`、`docs/agents/*`、skill 里的 smell baseline，以及 `.pi/git/github.com/multica-ai/andrej-karpathy-skills/skills/karpathy-guidelines/SKILL.md`。
+- 有并行子 agent 工具时并行两轴，否则顺序独立完成；输出 `## Standards` 与 `## Spec` 两节，引用文件与 hunk，结尾一行给两轴发现数量和最严重问题。
+- 使用独立端口 `review_port` 与未跟踪的 `playwright.review.config.ts`。
+- 只读：禁止改源码、`git commit`、`git push`、开或合并 PR；只在当前 worktree 操作，`main` 只是 diff 基线，禁止 `cd` 主仓库，需要基线用 `git show main:<path>`。
+
+脚本注意事项（已处理，修改时保持）：
+
+- 兼容 macOS 自带 bash 3.2：不使用 `declare -A`；变量紧邻中文标点或非 ASCII 字符时写成 `${var}`。
+- 评审 pane 使用 `--keep-open`，Claude 退出后保留输出供查看。
+- 修复完成优先看分支新提交，`fix-r<r>.done` 标记兜底；发送前会清掉旧标记。
+- 报告文件、prompt 文件名由控制器统一生成，不要在技能文档外另写一套命名。
+
+## 4. 主会话：PR 提交、GitHub 最终门禁与本地 closeout
+
+本节授权范围仅限 dispatch 流程：`status=clean` 时自动 push/open PR/开启 auto-merge；收到合并通知后自动 closeout；仍禁止 force-push、`--admin` 绕过检查、部署、关闭无关 issue。
+
+### 4.1 收到 `status=clean`：推送分支并创建 PR
+
+1. 读取 `${state_dir}/final.txt`、`${state_dir}/meta.env`、`${state_dir}/review-r<rounds>.md`，确认 `status=clean` 且 `findings=0`；不一致就报告并停止。
+2. 检查 worktree 是否可推送：
+   ```sh
+   git -C "$worktree" status --porcelain
+   git -C "$worktree" log --oneline main..HEAD
+   ```
+   允许未跟踪文件仅有 `playwright.local.config.ts`、`playwright.review.config.ts`（实现/评审辅助配置）；有已跟踪改动或其他未跟踪文件就向用户报告并停止，不要提交或推送它们。
+3. 推送分支（禁止 force-push）：
+   ```sh
+   git -C "$worktree" push -u origin "$branch"
+   ```
+4. 阅读 `.pi/git/github.com/whosydd/pi-mattpocock-skills/skills/engineering/pr/SKILL.md`，把 PR body 写入 `${state_dir}/pr-body.md`；必须包含 `Closes #<n>`、`## Summary`、`## Evidence`、`## Merge Danger`；Evidence 引用本地评审报告、实现/测试与 `verify` 会跑的验证，不要编造。PR 标题用英文 conventional commit 风格（type + subject）：
+   ```sh
+   gh pr create --repo "$repo" --base main --head "$branch" \
+     --title "<type>(scope): ..." --body-file "${state_dir}/pr-body.md"
+   pr_number=$(gh pr view "$branch" --repo "$repo" --json number --jq .number)
+   pr_url=$(gh pr view "$pr_number" --repo "$repo" --json url --jq .url)
+   printf 'pr=%s\npr_url=%s\n' "$pr_number" "$pr_url" >> "${state_dir}/meta.env"
+   ```
+5. 开启 auto-merge（必须通过 PR 规则，不允许 `--admin`）：
+   ```sh
+   gh pr merge "$pr_number" --repo "$repo" --auto --squash
+   ```
+   若失败，向用户报告原因并停止；不要强制合并。
+6. 在同一个底部控制 pane 启动 PR watcher（控制器已退出回到 bash）：
+   ```sh
+   rex send --submit -b "$control_block" \
+     "bash '${skill_dir}/scripts/pr-watch.sh' --ticket '${n}' --repo '${repo}' --pr '${pr_number}' --branch '${branch}' --worktree '${worktree}' --state-dir '${state_dir}' --notify-block '${main_block}'"
+   ```
+   若 `rex send` 失败，向用户报告并说明 watcher 未启动。watcher 全量事件写入 `${state_dir}/pr-events.log`；最新 Claude 最终门禁评论另存 `${state_dir}/pr-watch/last-claude-review.md`。
+7. 向用户汇报 PR URL、分支、auto-merge 已开启、watcher 已启动，然后结束本轮。不要等待检查或合并。
+
+### 4.2 GitHub 侧自动化（由仓库工作流执行）
+
+- `verify`：`npm ci`、`npx tsc --noEmit`、`npm run build`、Playwright Chromium 全量测试；required check。
+- `claude-review`：**差异化最终门禁**，不是本地两轴评审的重复。使用 `.github/claude-review-prompt.md` 做单次只读“最终状态”检查（最终 diff 范围、残留文件/生成物、高风险集成改动、验证声明与测试匹配、明显阻塞缺陷）；同一模型也可以，但 prompt 与深度不同。Claude Code CLI 通过 `ANTHROPIC_API_KEY` Secret 和可选 `ANTHROPIC_BASE_URL`、`CLAUDE_REVIEW_MODEL` 变量运行；只读工具 `Read/Grep/Glob`。报告以 sticky 评论 `<!-- dispatch-claude-review -->` 更新，`FINDINGS: 0` 才通过；有阻塞发现或运行失败则 job 失败，阻断自动合并。
+- 自动合并：main ruleset 需要 `verify` 与 `claude-review` 两个必需检查通过且无未解决线程；仓库开启 `allow_auto_merge`。GitHub 用 squash 合并，并在合并后自动删除远端分支。
+- `PR closeout`：`pull_request.closed` 且已合并时，幂等关闭 PR 关联 issue、留下合并 commit 指针评论并移除队列标签（`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`）。Secret/变量配置与本地初始化见 `docs/agents/ci.md`。
+
+### 4.3 处理 `[pr]` 通知（watcher 发到主会话）
+
+先读取 `${state_dir}/pr-events.log` 末尾；需要时运行 `gh pr view "$pr_number" --repo "$repo" --comments`、`gh pr checks "$pr_number" --repo "$repo"`。按事件处理：
+
+- **检查失败 / CHANGES_REQUESTED / 冲突**：
+  1. 向用户简要报告失败项、PR URL 和报告路径。
+  2. 用脚本渲染修复指令：
+     ```sh
+     fix_prompt="${state_dir}/pr-fix-$(date +%s).md"
+     bash "$skill_dir/scripts/render-pr-fix.sh" \
+       --ticket "$n" --worktree "$worktree" --branch "$branch" \
+       --pr "$pr_number" --pr-url "$pr_url" --repo "$repo" \
+       --impl-port "$impl_port" --reason "<简短失败原因>" \
+       --events-log "${state_dir}/pr-events.log" \
+       --review-report "${state_dir}/pr-watch/last-claude-review.md" \
+       > "$fix_prompt"
+     ```
+     把文件发给实现 pane：
+     ```sh
+     rex send --submit -b "$impl_block" "GitHub 侧需要修复。请立即读取并严格执行 ${fix_prompt}；完成后按其中要求提交，不要 push。"
+     ```
+     若发送失败，向用户报告，不要改由主会话直接改代码（除非用户明确要求）。
+  3. 修复产生新提交后，watcher 会发送“本地分支有新提交”通知；进入下一条。
+- **本地分支有新提交（尚未推送）**：
+  1. 检查 `git -C "$worktree" status --porcelain`（允许上述两个本地配置）和 `git -C "$worktree" log --oneline origin/main..HEAD`（或 `main..HEAD`）。
+  2. `git -C "$worktree" push origin "$branch"`（禁止 force-push）。
+  3. 若 watcher 报告 auto-merge 未启用，重新运行 `gh pr merge "$pr_number" --repo "$repo" --auto --squash`；若失败报告原因。
+  4. 向用户报告 PR 已更新，结束本轮；GitHub 自动重跑 `verify` 与 `claude-review`。
+- **未启用 auto-merge**：运行 `gh pr merge "$pr_number" --repo "$repo" --auto --squash` 并向用户报告结果；失败则报告阻塞原因。
+- **已合并**：
+  1. 运行：
+     ```sh
+     bash "$skill_dir/scripts/pr-closeout.sh" --repo "$repo" --pr "$pr_number" --state-dir "$state_dir"
+     ```
+     脚本会幂等调用共享 issue closeout（补评论/关闭/清队列标签）、同步 main、检查 worktree 是否干净、移除允许的本地辅助配置、关闭 ticket Rex window、删除本地已合并分支与残留远端分支，并写 `${state_dir}/closeout.txt`。
+  2. 读取 `${state_dir}/closeout.txt`，向用户汇报：合并 commit、issue 最终状态与标签、main 是否同步、worktree/本地分支/远端分支/tab 是否清理完成，以及 `blockers`（若有）。有 blocker 时不要盲目重跑破坏性步骤，交给用户处理。
+- **已关闭但未合并**：向用户报告 PR URL 与状态；保留 worktree、分支和 tab，等待用户决定。
+
+### 4.4 非 clean 的本地终态
+
+收到 `[dispatch] ticket #<n> 状态=<status>`（`timeout-*`、`error-*`、`unresolved`）时：读取 `${state_dir}/final.txt` 与报告，向用户报告状态、未解决项与文件路径；不要推送、不要开 PR、不要自行重开评审循环。
+
+## 5. 按用户要求汇总与边界
+
+- 启动完所有 ticket 的 tab 后，**立即**向用户汇报启动表并结束本轮：每个 issue 一行，包含 tab 名、分支、worktree 路径、`impl_block`、`control_block`、`state_dir`。不要等待 `${state_dir}/done`、不要 sleep/轮询、不要用阻塞式命令等待任何 ticket 完成；主会话必须能继续处理其他任务。
+- 只有用户之后明确要求汇总或查看进度时，才读取各 ticket 的 `${state_dir}/done`、`final.txt`、`meta.env`、`pr-events.log`、`closeout.txt` 和报告，按 issue 汇报：
+  - 本地开发：读 `final.txt` 与报告 `${state_dir}/review-r<r>.md`（`r` 取 `final.txt` 的 `rounds`），汇总 `## Standards` / `## Spec` 每条发现、严重度、建议改法、是否阻塞合并；说明 `done` 尚不存在时引用 `control.log` 最近进度。
+  - PR 阶段：报告 PR 链接、`verify` / `claude-review` 状态、`pr-events.log` 最近事件、是否已 auto-merge。
+  - 已完成 closeout：读 `closeout.txt` 汇总清理与 issue 结果。
+  - 非 clean 状态：列出 `final.txt` 状态、未解决项和报告路径，交给人决定；不要自行重开评审循环。
+- 冲突面提醒：多个 worktree 同时修改 `package.json` / `README.md` / `cloudflare.config.ts` 等共享文件时，按依赖顺序逐个开 PR 并 rebase/merge main；不要 force-push。
+- 按用户要求汇总时，最终报告格式：每个 issue 一行，含 tab 名、分支、worktree 路径、实现 block ID、最近评审 block ID、PR 链接（如有）、当前状态；最后给一行整体结论。
