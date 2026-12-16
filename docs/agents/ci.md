@@ -65,9 +65,10 @@ Optional repository variables (secrets with the same names are accepted as fallb
 ```sh
 gh variable set ANTHROPIC_BASE_URL --repo whosydd/sparkdot --body 'https://opencode.ai/zen/go'
 gh variable set CLAUDE_REVIEW_MODEL --repo whosydd/sparkdot --body 'deepseek-v4.1-flash[1m]'
+gh variable set CLAUDE_REVIEW_EFFORT --repo whosydd/sparkdot --body 'max'   # 默认 max；值：low/medium/high/xhigh/max
 ```
 
-If `ANTHROPIC_BASE_URL` is unset, Claude Code uses the default Anthropic endpoint. If `CLAUDE_REVIEW_MODEL` is set, it is mapped to the Claude Code model aliases used by the CLI.
+If `ANTHROPIC_BASE_URL` is unset, Claude Code uses the default Anthropic endpoint. If `CLAUDE_REVIEW_MODEL` is set, it is mapped to the Claude Code model aliases used by the CLI. `CLAUDE_REVIEW_EFFORT` defaults to `max` when both the variable and secret are absent; set `CLAUDE_REVIEW_EFFORT` as a secret with `max` to keep all overrides in Secrets.
 
 Security behavior:
 
