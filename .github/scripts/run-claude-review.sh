@@ -53,10 +53,13 @@ set -- --bare --no-session-persistence --output-format stream-json --include-par
 if [ -n "${CLAUDE_REVIEW_MODEL:-}" ]; then
   set -- "$@" --model "$CLAUDE_REVIEW_MODEL"
 fi
+if [ -n "${CLAUDE_REVIEW_EFFORT:-}" ]; then
+  set -- "$@" --effort "$CLAUDE_REVIEW_EFFORT"
+fi
 
 stream_log="${work_dir}/claude-stream.jsonl"
 formatter="${SCRIPT_DIR}/format-claude-stream.mjs"
-printf '[claude] 启动评审：模型=%s，base_url=%s，日志与进度将实时输出到当前 step。\n' "${CLAUDE_REVIEW_MODEL:-default}" "${ANTHROPIC_BASE_URL:-default}"
+printf '[claude] 启动评审：模型=%s，effort=%s，base_url=%s，日志与进度将实时输出到当前 step。\n' "${CLAUDE_REVIEW_MODEL:-default}" "${CLAUDE_REVIEW_EFFORT:-default}" "${ANTHROPIC_BASE_URL:-default}"
 
 if command -v timeout >/dev/null 2>&1; then
   timeout 900 claude "$@" < "$prompt_file" 2> "$error_log" | tee "$stream_log" | node "$formatter" "$raw_output"
