@@ -58,7 +58,10 @@ done
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 if [ -z "$REPO_ROOT" ]; then
-  REPO_ROOT=$(cd "${SCRIPT_DIR}/../../.." && pwd)
+  REPO_ROOT=$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)
+  if [ -z "$REPO_ROOT" ]; then
+    REPO_ROOT=$(cd "${SCRIPT_DIR}/../../../.." && pwd)
+  fi
 fi
 STATE_DIR="${STATE_DIR%/}"
 META="${STATE_DIR}/meta.env"
@@ -234,8 +237,11 @@ if [ "$branch_matches_pr" -eq 1 ] && [ -n "$BRANCH" ]; then
   if [ -n "$head_repo" ] && [ "$head_repo" != "$REPO" ]; then
     add_blocker "head-branch-in-fork(${head_repo})"
   else
-    remote_heads=$(git -C "$REPO_ROOT" ls-remote --heads origin "$BRANCH" 2>/dev/null || printf '')
-    if [ -z "$remote_heads" ]; then
+    remote_heads=$(git -C "$REPO_ROOT" ls-remote --heads origin "$BRANCH" 2>/dev/null)
+    remote_check_exit=$?
+    if [ "$remote_check_exit" -ne 0 ]; then
+      add_blocker "remote-branch-check-failed"
+    elif [ -z "$remote_heads" ]; then
       remote_branch_deleted=yes
     elif git -C "$REPO_ROOT" push origin --delete "$BRANCH" >/dev/null 2>&1; then
       remote_branch_deleted=yes

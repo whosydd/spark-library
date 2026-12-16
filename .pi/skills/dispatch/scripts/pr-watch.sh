@@ -181,7 +181,7 @@ while :; do
     [ -n "$check_name" ] || continue
     norm=$(printf '%s' "$conclusion" | tr '[:lower:]' '[:upper:]')
     case "$norm" in
-      FAILURE|ERROR|TIMED_OUT|ACTION_REQUIRED|STARTUP_FAILURE) ;;
+      FAILURE|ERROR|TIMED_OUT|ACTION_REQUIRED|STARTUP_FAILURE|CANCELLED) ;;
       *) continue ;;
     esac
     if mark_once "fail-${head_sha}-${check_name}-${norm}"; then
