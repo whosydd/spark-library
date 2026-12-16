@@ -1,0 +1,77 @@
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  claude-review:
+    name: claude-review
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.348
+
+      - name: Prepare review context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: bash .github/scripts/prepare-claude-review.sh
+
+      - name: Run Claude final gate review
+        id: review
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL || secrets.ANTHROPIC_BASE_URL }}
+          CLAUDE_REVIEW_MODEL: ${{ vars.CLAUDE_REVIEW_MODEL || secrets.CLAUDE_REVIEW_MODEL }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: bash .github/scripts/run-claude-review.sh
+
+      - name: Publish Claude review comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: bash .github/scripts/publish-claude-review.sh
+
+      - name: Enforce Claude review gate
+        if: always()
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          status_file="${RUNNER_TEMP}/claude-review/status"
+          status=$(cat "$status_file" 2>/dev/null || printf 'error')
+          if [ "$status" != "clean" ]; then
+            echo "::error::Claude PR 最终门禁未通过（status=${status}）。请查看 PR 评论中的 Claude review 报告。"
+            exit 1
+          fi

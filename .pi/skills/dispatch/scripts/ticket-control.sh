@@ -1,0 +1,443 @@
+#!/bin/bash
+# Per-ticket controller for the dispatch skill.
+# Runs inside the ticket's bottom control pane (macOS bash 3.2 compatible).
+#
+# Responsibilities:
+#   1. Wait for the first implementation commit on the ticket branch.
+#   2. Spawn a fresh Claude Code review pane in the same tab for each round.
+#   3. Wait for the report file, parse its final FINDINGS line.
+#   4. Relay findings to the implementation pane for fixes, then re-review.
+#   5. Write final.txt + done marker and print the final conclusion.
+
+set -u
+
+usage() {
+  cat <<'EOF'
+Usage: ticket-control.sh --ticket N --worktree PATH --branch BRANCH \
+  --impl-block BLOCK --impl-port PORT --review-port PORT --state-dir DIR \
+  [--notify-block BLOCK] [-r N | --max-rounds N] [--review-timeout SEC] \
+  [--fix-timeout SEC] [--first-commit-timeout SEC]
+EOF
+}
+
+TICKET=""
+WORKTREE=""
+BRANCH=""
+IMPL_BLOCK=""
+IMPL_PORT=""
+REVIEW_PORT=""
+STATE_DIR=""
+NOTIFY_BLOCK=""
+MAX_ROUNDS=3
+FIRST_COMMIT_TIMEOUT=${FIRST_COMMIT_TIMEOUT:-5400}
+REVIEW_TIMEOUT=${REVIEW_TIMEOUT:-2700}
+FIX_TIMEOUT=${FIX_TIMEOUT:-3600}
+COMMIT_POLL=${COMMIT_POLL:-15}
+REPORT_POLL=${REPORT_POLL:-5}
+FIX_POLL=${FIX_POLL:-5}
+REVIEW_BLOCK=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --ticket)
+      [ $# -ge 2 ] || { printf 'missing value for --ticket\n' >&2; exit 2; }
+      TICKET="$2"; shift 2 ;;
+    --worktree)
+      [ $# -ge 2 ] || { printf 'missing value for --worktree\n' >&2; exit 2; }
+      WORKTREE="$2"; shift 2 ;;
+    --branch)
+      [ $# -ge 2 ] || { printf 'missing value for --branch\n' >&2; exit 2; }
+      BRANCH="$2"; shift 2 ;;
+    --impl-block)
+      [ $# -ge 2 ] || { printf 'missing value for --impl-block\n' >&2; exit 2; }
+      IMPL_BLOCK="$2"; shift 2 ;;
+    --impl-port)
+      [ $# -ge 2 ] || { printf 'missing value for --impl-port\n' >&2; exit 2; }
+      IMPL_PORT="$2"; shift 2 ;;
+    --review-port)
+      [ $# -ge 2 ] || { printf 'missing value for --review-port\n' >&2; exit 2; }
+      REVIEW_PORT="$2"; shift 2 ;;
+    --state-dir)
+      [ $# -ge 2 ] || { printf 'missing value for --state-dir\n' >&2; exit 2; }
+      STATE_DIR="$2"; shift 2 ;;
+    --notify-block)
+      [ $# -ge 2 ] || { printf 'missing value for --notify-block\n' >&2; exit 2; }
+      NOTIFY_BLOCK="$2"; shift 2 ;;
+    -r|--max-rounds)
+      [ $# -ge 2 ] || { printf 'missing value for %s\n' "$1" >&2; exit 2; }
+      MAX_ROUNDS="$2"; shift 2 ;;
+    --first-commit-timeout)
+      [ $# -ge 2 ] || { printf 'missing value for --first-commit-timeout\n' >&2; exit 2; }
+      FIRST_COMMIT_TIMEOUT="$2"; shift 2 ;;
+    --review-timeout)
+      [ $# -ge 2 ] || { printf 'missing value for --review-timeout\n' >&2; exit 2; }
+      REVIEW_TIMEOUT="$2"; shift 2 ;;
+    --fix-timeout)
+      [ $# -ge 2 ] || { printf 'missing value for --fix-timeout\n' >&2; exit 2; }
+      FIX_TIMEOUT="$2"; shift 2 ;;
+    -h|--help)
+      usage
+      exit 0 ;;
+    *)
+      printf 'unknown argument: %s\n' "$1" >&2
+      usage >&2
+      exit 2 ;;
+  esac
+done
+
+if [ -z "$TICKET" ] || [ -z "$WORKTREE" ] || [ -z "$BRANCH" ] || [ -z "$IMPL_BLOCK" ] || [ -z "$IMPL_PORT" ] || [ -z "$REVIEW_PORT" ] || [ -z "$STATE_DIR" ]; then
+  printf 'missing required arguments\n' >&2
+  usage >&2
+  exit 2
+fi
+
+case "$MAX_ROUNDS" in
+  ''|*[!0-9]*)
+    printf 'invalid max rounds: %s\n' "$MAX_ROUNDS" >&2
+    exit 2 ;;
+esac
+if [ "$MAX_ROUNDS" -le 3 ]; then
+  MAX_ROUNDS=3
+fi
+if [ "$MAX_ROUNDS" -gt 20 ]; then
+  printf 'warning: review rounds %s exceed 20\n' "$MAX_ROUNDS" >&2
+fi
+
+for cmd in rex jq git claude; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    printf 'required command not found: %s\n' "$cmd" >&2
+    exit 2
+  fi
+done
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+SKILL_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+PROMPTS_DIR="${SKILL_DIR}/prompts"
+
+STATE_DIR="${STATE_DIR%/}"
+mkdir -p "$STATE_DIR"
+FINAL_FILE="${STATE_DIR}/final.txt"
+DONE_FILE="${STATE_DIR}/done"
+LOG_FILE="${STATE_DIR}/control.log"
+rm -f "$FINAL_FILE" "$DONE_FILE"
+
+log() {
+  local ts
+  ts=$(date '+%H:%M:%S')
+  printf '%s %s\n' "$ts" "$*"
+  printf '%s %s\n' "$ts" "$*" >> "$LOG_FILE"
+}
+
+wait_first_commit() {
+  local started
+  started=$(date +%s)
+  local last_log="$started"
+  while :; do
+    local count
+    count=$(git -C "$WORKTREE" rev-list --count main..HEAD 2>/dev/null || printf '0')
+    case "$count" in ''|*[!0-9]*) count=0 ;; esac
+    if [ "$count" -gt 0 ]; then
+      log "检测到实现分支已有 ${count} 个提交，开始评审流程。"
+      return 0
+    fi
+    local now
+    now=$(date +%s)
+    if [ $(( now - started )) -ge "$FIRST_COMMIT_TIMEOUT" ]; then
+      log "等待首个实现提交超时（${FIRST_COMMIT_TIMEOUT}s），未触发评审。"
+      return 1
+    fi
+    if [ $(( now - last_log )) -ge 300 ]; then
+      log "等待实现提交中（已等待 $(( (now - started) / 60 )) 分钟）...（分支：${BRANCH}）"
+      last_log="$now"
+    fi
+    sleep "$COMMIT_POLL"
+  done
+}
+
+render_review_prompt() {
+  local round="$1"
+  local report="${STATE_DIR}/review-r${round}.md"
+  local prompt="${STATE_DIR}/review-r${round}.prompt"
+  rm -f "$report" "$prompt"
+  sed \
+    -e "s|{{TICKET}}|${TICKET}|g" \
+    -e "s|{{WORKTREE}}|${WORKTREE}|g" \
+    -e "s|{{BRANCH}}|${BRANCH}|g" \
+    -e "s|{{REPORT_PATH}}|${report}|g" \
+    -e "s|{{REVIEW_PORT}}|${REVIEW_PORT}|g" \
+    "${PROMPTS_DIR}/review.md" > "$prompt"
+  if [ "$round" -gt 1 ]; then
+    local prev_round=$(( round - 1 ))
+    local prev_report="${STATE_DIR}/review-r${prev_round}.md"
+    printf '\n## 复查要求（第 %s 轮）\n\n上一轮报告：`%s`\n\n先读取上一轮报告，逐条确认上一轮每条发现是否已修复，并给出证据（文件/hunk/commit/diff）；未修复的继续列出。然后对当前 `git diff main...HEAD` 做完整的两轴评审。`FINDINGS:` 统计当前仍未解决的问题总数（含上一轮未解决项）。\n' "$round" "$prev_report" >> "$prompt"
+  fi
+  return 0
+}
+
+start_review_pane() {
+  local prompt="$1"
+  local round="$2"
+  if [ -n "${REVIEW_BLOCK:-}" ]; then
+    rex block close "$REVIEW_BLOCK" >/dev/null 2>&1 || true
+    log "已关闭上一轮评审 pane（${REVIEW_BLOCK}）。"
+    REVIEW_BLOCK=""
+  fi
+  local label="review-${TICKET}-r${round}"
+  local sh_cmd
+  sh_cmd="exec claude --dangerously-skip-permissions \"\$(cat '${prompt}')\""
+  local created
+  if ! created=$(rex split -b "$IMPL_BLOCK" --split=right --ratio=45 --label "$label" --keep-open --focus=false -c "$WORKTREE" --json -- sh -c "$sh_cmd" 2>&1); then
+    log "启动评审 pane 失败：${created}"
+    return 1
+  fi
+  REVIEW_BLOCK=$(printf '%s' "$created" | jq -er '.block_ids[0]' 2>/dev/null) || {
+    log "无法解析评审 pane ID：${created}"
+    REVIEW_BLOCK=""
+    return 1
+  }
+  log "已启动第 ${round} 轮评审 pane（${REVIEW_BLOCK}，label ${label}）。"
+  return 0
+}
+
+wait_review_report() {
+  local report="$1"
+  local timeout="$2"
+  local started
+  started=$(date +%s)
+  local last_size="-1"
+  local stable=0
+  local last_log="$started"
+  while :; do
+    if [ -f "$report" ]; then
+      local size
+      size=$(wc -c < "$report" 2>/dev/null | tr -d ' ')
+      case "$size" in ''|*[!0-9]*) size=0 ;; esac
+      if [ "$size" -gt 0 ] && [ "$size" = "$last_size" ]; then
+        stable=$(( stable + 1 ))
+      else
+        stable=0
+      fi
+      last_size="$size"
+      if [ "$size" -gt 0 ] && [ "$stable" -ge 2 ]; then
+        return 0
+      fi
+    fi
+    local now
+    now=$(date +%s)
+    if [ $(( now - started )) -ge "$timeout" ]; then
+      return 2
+    fi
+    if [ $(( now - last_log )) -ge 300 ]; then
+      log "等待评审报告 ${report} 中（已等待 $(( (now - started) / 60 )) 分钟）..."
+      last_log="$now"
+    fi
+    sleep "$REPORT_POLL"
+  done
+}
+
+parse_findings() {
+  local report="$1"
+  local line
+  line=$(tr -d '\r' < "$report" 2>/dev/null | grep -E 'FINDINGS:[[:space:]]*[0-9]+' | tail -n 1)
+  if [ -z "$line" ]; then
+    printf ''
+    return 1
+  fi
+  printf '%s' "$line" | sed -E 's/.*FINDINGS:[[:space:]]*([0-9]+).*/\1/'
+  return 0
+}
+
+render_fix_prompt() {
+  local round="$1"
+  local report="${STATE_DIR}/review-r${round}.md"
+  local out="${STATE_DIR}/fix-r${round}.md"
+  local done_marker="${STATE_DIR}/fix-r${round}.done"
+  rm -f "$done_marker" "$out"
+  sed \
+    -e "s|{{TICKET}}|${TICKET}|g" \
+    -e "s|{{WORKTREE}}|${WORKTREE}|g" \
+    -e "s|{{BRANCH}}|${BRANCH}|g" \
+    -e "s|{{ROUND}}|${round}|g" \
+    -e "s|{{REPORT_PATH}}|${report}|g" \
+    -e "s|{{IMPL_PORT}}|${IMPL_PORT}|g" \
+    -e "s|{{FIX_DONE_FILE}}|${done_marker}|g" \
+    "${PROMPTS_DIR}/fix.md" > "$out"
+  printf '%s' "$out"
+}
+
+send_fix() {
+  local round="$1"
+  local report="${STATE_DIR}/review-r${round}.md"
+  local fix_prompt
+  fix_prompt=$(render_fix_prompt "$round") || return 1
+  local msg
+  msg="评审发现需要修复。请立即读取并严格执行文件 ${fix_prompt} 中的修复指令（其中引用了本轮的评审报告 ${report}）。完成后执行文件要求的 touch 并逐条汇报。"
+  if ! rex send --submit -b "$IMPL_BLOCK" "$msg" >/dev/null 2>&1; then
+    log "向实现 pane 发送修复指令失败（${IMPL_BLOCK} 可能已退出）。"
+    return 1
+  fi
+  log "已将第 ${round} 轮评审发现转给实现 pane。"
+  return 0
+}
+
+wait_fix_done() {
+  local round="$1"
+  local old_head="$2"
+  local timeout="$3"
+  local done_marker="${STATE_DIR}/fix-r${round}.done"
+  local started
+  started=$(date +%s)
+  local head_changed_at=""
+  local last_log="$started"
+  while :; do
+    if [ -f "$done_marker" ]; then
+      log "第 ${round} 轮修复完成（检测到完成标记）。"
+      return 0
+    fi
+    local cur_head
+    cur_head=$(git -C "$WORKTREE" rev-parse HEAD 2>/dev/null || printf '')
+    if [ -n "$cur_head" ] && [ "$cur_head" != "$old_head" ]; then
+      if [ -z "$head_changed_at" ]; then
+        head_changed_at=$(date +%s)
+        log "检测到修复提交 ${cur_head}，等待修复报告收尾..."
+      fi
+      local now_head
+      now_head=$(date +%s)
+      if [ $(( now_head - head_changed_at )) -ge 15 ]; then
+        log "第 ${round} 轮修复完成（检测到分支新提交）。"
+        return 0
+      fi
+    fi
+    local now
+    now=$(date +%s)
+    if [ $(( now - started )) -ge "$timeout" ]; then
+      log "等待第 ${round} 轮修复完成超时（${timeout}s）。"
+      return 2
+    fi
+    if [ $(( now - last_log )) -ge 300 ]; then
+      log "等待第 ${round} 轮修复完成（已等待 $(( (now - started) / 60 )) 分钟）..."
+      last_log="$now"
+    fi
+    sleep "$FIX_POLL"
+  done
+}
+
+write_final() {
+  local status="$1"
+  local rounds="$2"
+  local findings="$3"
+  local report="$4"
+  {
+    printf 'ticket=%s\n' "$TICKET"
+    printf 'status=%s\n' "$status"
+    printf 'rounds=%s\n' "$rounds"
+    printf 'report=%s\n' "$report"
+    printf 'findings=%s\n' "$findings"
+    printf 'branch=%s\n' "$BRANCH"
+    printf 'worktree=%s\n' "$WORKTREE"
+    printf 'state_dir=%s\n' "$STATE_DIR"
+    printf 'impl_block=%s\n' "$IMPL_BLOCK"
+    printf 'impl_port=%s\n' "$IMPL_PORT"
+    printf 'review_port=%s\n' "$REVIEW_PORT"
+    printf 'review_block=%s\n' "${REVIEW_BLOCK:-}"
+    if [ -f "${STATE_DIR}/meta.env" ]; then
+      while IFS='=' read -r meta_key meta_value || [ -n "$meta_key" ]; do
+        case "$meta_key" in
+          window_id|tab_label|control_block|main_block|main_window_id|repo)
+            printf '%s=%s\n' "$meta_key" "$meta_value" ;;
+        esac
+      done < "${STATE_DIR}/meta.env"
+    fi
+  } > "$FINAL_FILE"
+  : > "$DONE_FILE"
+  log "================ ticket #${TICKET} 最终结论 ================"
+  log "status=${status} rounds=${rounds} findings=${findings}"
+  if [ -n "$report" ] && [ -f "$report" ]; then
+    log "report=${report}"
+    log "----- 报告前 60 行 -----"
+    sed -n '1,60p' "$report"
+    log "------------------------"
+  fi
+  log "============================================================"
+  notify_main "$status" "$rounds" "$findings" "$report"
+}
+
+notify_main() {
+  local status="$1"
+  local rounds="$2"
+  local findings="$3"
+  local report="$4"
+  if [ -z "${NOTIFY_BLOCK:-}" ]; then
+    log "未配置 --notify-block，跳过向主会话报告。"
+    return 0
+  fi
+  local report_text
+  if [ -n "$report" ] && [ -f "$report" ]; then
+    report_text="$report"
+  else
+    report_text="无"
+  fi
+  local msg
+  if [ "$status" = "clean" ]; then
+    msg="[dispatch] ticket #${TICKET} 开发完成且评审通过（status=clean, rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请按 dispatch skill 验证并推送分支、创建 PR、开启 auto-merge，并在控制 pane 启动 PR watcher 后向用户汇报 PR；不要等待其他 ticket。"
+  else
+    msg="[dispatch] ticket #${TICKET} 状态=${status}（rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请读取 final.txt 与报告并向用户报告问题；不要自行重开评审循环或清理 worktree。"
+  fi
+  if rex send --submit -b "$NOTIFY_BLOCK" "$msg" >/dev/null 2>&1; then
+    log "已向主会话（${NOTIFY_BLOCK}）报告 ticket #${TICKET} 状态=${status}。"
+  else
+    log "向主会话（${NOTIFY_BLOCK}）发送报告失败。"
+  fi
+}
+
+log "ticket #${TICKET} 控制器启动：worktree=${WORKTREE} branch=${BRANCH} impl_block=${IMPL_BLOCK} impl_port=${IMPL_PORT} review_port=${REVIEW_PORT} state_dir=${STATE_DIR}"
+
+if ! wait_first_commit; then
+  write_final "timeout-waiting-implementation" "0" "unknown" ""
+  exit 0
+fi
+
+round=1
+last_report=""
+while [ "$round" -le "$MAX_ROUNDS" ]; do
+  render_review_prompt "$round"
+  report="${STATE_DIR}/review-r${round}.md"
+  prompt="${STATE_DIR}/review-r${round}.prompt"
+  log "--- 第 ${round}/${MAX_ROUNDS} 轮评审开始 ---"
+  if ! start_review_pane "$prompt" "$round"; then
+    write_final "error-starting-review" "$round" "unknown" "${last_report:-}"
+    exit 1
+  fi
+  if ! wait_review_report "$report" "$REVIEW_TIMEOUT"; then
+    log "第 ${round} 轮评审报告超时或缺失：${report}"
+    write_final "timeout-waiting-review" "$round" "unknown" "$report"
+    exit 1
+  fi
+  findings=$(parse_findings "$report") || findings=""
+  if [ -z "$findings" ]; then
+    log "第 ${round} 轮评审报告缺少 FINDINGS 行：${report}"
+    write_final "error-missing-findings" "$round" "unknown" "$report"
+    exit 1
+  fi
+  last_report="$report"
+  log "第 ${round} 轮评审完成：FINDINGS=${findings}，report=${report}"
+  if [ "$findings" -eq 0 ]; then
+    write_final "clean" "$round" "0" "$report"
+    exit 0
+  fi
+  if [ "$round" -ge "$MAX_ROUNDS" ]; then
+    log "已达到最大评审轮数 ${MAX_ROUNDS}，仍有 ${findings} 条发现，停止并交给人处理。"
+    write_final "unresolved" "$round" "$findings" "$report"
+    exit 0
+  fi
+  old_head=$(git -C "$WORKTREE" rev-parse HEAD 2>/dev/null || printf '')
+  if ! send_fix "$round"; then
+    write_final "error-sending-fix" "$round" "$findings" "$report"
+    exit 1
+  fi
+  if ! wait_fix_done "$round" "$old_head" "$FIX_TIMEOUT"; then
+    write_final "timeout-waiting-fix" "$round" "$findings" "$report"
+    exit 1
+  fi
+  round=$(( round + 1 ))
+done
