@@ -59,7 +59,7 @@ Add manually in **Settings → Secrets and variables → Actions** (or with `gh`
 gh secret set ANTHROPIC_API_KEY --repo whosydd/sparkdot
 ```
 
-Optional repository variables:
+Optional repository variables (secrets with the same names are accepted as fallbacks):
 
 ```sh
 gh variable set ANTHROPIC_BASE_URL --repo whosydd/sparkdot --body 'https://opencode.ai/zen/go'
