@@ -1,3 +1,9 @@
+import { redirect } from '@tanstack/react-router'
+
+export type AuthRedirectSearch = {
+  redirect?: string
+}
+
 export function safeRedirectPath(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return undefined
@@ -9,5 +15,17 @@ export function safeRedirectPath(value: unknown): string | undefined {
     return `${url.pathname}${url.search}${url.hash}`
   } catch {
     return undefined
+  }
+}
+
+export function validateAuthRedirectSearch(search: Record<string, unknown>): AuthRedirectSearch {
+  return {
+    redirect: safeRedirectPath(search.redirect),
+  }
+}
+
+export function ensureSignedOut(session: unknown, search: AuthRedirectSearch): void {
+  if (session) {
+    throw redirect({ href: search.redirect ?? '/' })
   }
 }

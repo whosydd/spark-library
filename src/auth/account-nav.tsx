@@ -10,18 +10,22 @@ function useSessionUser() {
 export function AccountNav() {
   const user = useSessionUser()
   const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState<string | null>(null)
 
   const handleSignOut = async () => {
     if (signingOut) return
     setSigningOut(true)
+    setSignOutError(null)
     try {
       const result = await authClient.signOut()
       if (result.error) {
+        setSignOutError('退出失败，请重试。')
         setSigningOut(false)
         return
       }
       window.location.assign('/')
     } catch {
+      setSignOutError('退出失败，请重试。')
       setSigningOut(false)
     }
   }
@@ -38,6 +42,7 @@ export function AccountNav() {
           <button className="header-auth-logout" type="button" onClick={handleSignOut} disabled={signingOut}>
             退出登录
           </button>
+          {signOutError && <span className="header-auth-error" role="alert">{signOutError}</span>}
         </>
       ) : (
         <>

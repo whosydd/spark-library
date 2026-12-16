@@ -137,6 +137,16 @@ test('regular user cannot open or self-promote into the moderation queue, and a 
   }, { email })
   expect(signUpStatus).toBe(200)
 
+  const updateRoleStatus = await page.evaluate(async () => {
+    const response = await fetch('/api/auth/update-user', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Attacker', role: 'reviewer' }),
+    })
+    return response.status
+  })
+  expect(updateRoleStatus).toBe(400)
+
   await page.goto('/moderation', { waitUntil: 'networkidle' })
   await expect(page).toHaveURL(/\/moderation$/)
   await expect(page.getByRole('heading', { name: '没有审核权限' })).toBeVisible()
@@ -174,4 +184,30 @@ test('maintainer can initialize a Reviewer account repeatedly and the Reviewer c
   await expect(page.getByRole('heading', { name: '审核队列' })).toBeVisible()
   await expect(page.getByRole('banner')).toContainText(email)
   await expect(page.getByRole('banner').getByRole('link', { name: '审核队列' })).toBeVisible()
+})
+
+test('shows feedback when sign out fails and allows retrying', async ({ page }) => {
+  await page.goto('/register', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { name: '注册' })).toBeVisible()
+  await page.getByLabel('邮箱').fill('signout-retry@example.com')
+  await page.getByLabel('密码').fill('sparkdot-pass-123')
+  await page.getByRole('button', { name: '注册' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await page.waitForLoadState('networkidle')
+
+  await page.route('**/api/auth/sign-out', (route) => route.fulfill({
+    status: 500,
+    contentType: 'application/json',
+    body: JSON.stringify({ message: 'Internal server error' }),
+  }))
+
+  await page.getByRole('button', { name: '退出登录' }).click()
+  await expect(page.getByRole('alert')).toContainText('退出失败，请重试。')
+  await expect(page.getByRole('banner')).toContainText('signout-retry@example.com')
+  await expect(page.getByRole('banner').getByRole('link', { name: '登录' })).toHaveCount(0)
+
+  await page.unroute('**/api/auth/sign-out')
+  await page.getByRole('button', { name: '退出登录' }).click()
+  await expect(page.getByRole('banner').getByRole('link', { name: '登录' })).toBeVisible()
+  await expect(page.getByRole('banner')).not.toContainText('signout-retry@example.com')
 })

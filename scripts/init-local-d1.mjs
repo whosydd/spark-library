@@ -31,7 +31,7 @@ function parseArgs(argv) {
   return parseCatalogArgs(argv, { projectRoot, allowPersistTo: true })
 }
 
-function createLocalTarget(persistTo) {
+export function createLocalD1Target(persistTo) {
   const runCf = createCfRunner(projectRoot)
   const persist = persistArgs(persistTo)
   return {
@@ -69,7 +69,7 @@ function createLocalTarget(persistTo) {
 }
 
 export function executeSql(sql, persistTo) {
-  return createLocalTarget(persistTo).executeSql(sql)
+  return createLocalD1Target(persistTo).executeSql(sql)
 }
 
 function main() {
@@ -78,7 +78,7 @@ function main() {
     usage,
     errorPrefix: 'D1 catalog import',
     parseOptions: parseArgs,
-    createTarget: (options) => createLocalTarget(options.persistTo),
+    createTarget: (options) => createLocalD1Target(options.persistTo),
   })
 }
 

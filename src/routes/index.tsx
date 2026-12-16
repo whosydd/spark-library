@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
+import type { KeyboardEvent, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
-import { AccountNav } from '../auth/account-nav'
-import { BrandLockup, SparkIcon } from '../auth/brand-lockup'
+import { SparkIcon } from '../auth/brand-lockup'
 import type { Site } from '../catalog/site'
 import { getCatalog } from '../server/catalog.functions'
+import { SiteFooter, SiteHeader } from '../site-chrome'
 
 type SearchState = {
   q?: string
@@ -124,28 +124,6 @@ function CatalogFailure({ kicker, title, description }: { kicker: string; title:
       </main>
       <SiteFooter />
     </div>
-  )
-}
-
-function SiteHeader({ children }: { children?: ReactNode }) {
-  return (
-    <header className="site-header">
-      <div className="header-inner">
-        <BrandLockup />
-        {children}
-        <AccountNav />
-      </div>
-    </header>
-  )
-}
-
-function SiteFooter({ children }: { children?: ReactNode }) {
-  return (
-    <footer className="site-footer page-width">
-      <BrandLockup footer />
-      <p>为每一次创造，收藏一点好灵感。</p>
-      {children}
-    </footer>
   )
 }
 

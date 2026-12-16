@@ -18,8 +18,8 @@ if (!catalogDb) {
   throw new Error('The CATALOG_DB D1 binding is not configured')
 }
 
-if (isProductionBuild && !authSecret) {
-  throw new Error('BETTER_AUTH_SECRET must be configured for production builds')
+if (isProductionBuild && (!authSecret || authSecret.length < 32)) {
+  throw new Error('BETTER_AUTH_SECRET must be configured with at least 32 characters for production builds')
 }
 
 export const auth = betterAuth({

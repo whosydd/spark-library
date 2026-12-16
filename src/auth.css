@@ -1,9 +1,10 @@
 .header-auth {
+  position: relative;
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 4px;
-  margin-left: 14px;
+  gap: var(--spacing-figma-xxs);
+  margin-left: var(--spacing-figma-sm);
 }
 
 .header-auth-link,
@@ -11,13 +12,14 @@
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 var(--spacing-figma-xs);
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-figma-full);
   background: transparent;
-  color: #333;
-  font-size: 12px;
-  line-height: 1;
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-caption);
+  font-weight: 480;
+  line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -30,20 +32,22 @@
 }
 
 .header-auth-link.is-primary {
-  background: #111;
-  color: #fff;
+  background: var(--color-figma-primary);
+  color: var(--color-figma-on-primary);
 }
 
 .header-auth-link.is-primary:hover {
-  background: #2a2a2a;
+  background: var(--color-figma-primary);
+  opacity: 0.86;
 }
 
 .header-auth-user {
   max-width: 180px;
-  padding-inline: 4px;
+  padding-inline: var(--spacing-figma-xxs);
   overflow: hidden;
-  color: #666;
-  font-size: 11px;
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-caption);
+  font-weight: 330;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -51,6 +55,22 @@
 .header-auth-logout:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.header-auth-error {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--spacing-figma-xs));
+  right: 0;
+  padding: var(--spacing-figma-xs) var(--spacing-figma-sm);
+  border: var(--spacing-figma-hair) solid var(--color-figma-accent-magenta);
+  border-radius: var(--radius-figma-md);
+  background: var(--color-figma-block-pink);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-caption);
+  font-weight: 480;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 
 .auth-shell {
@@ -64,106 +84,116 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding-block: 56px;
+  padding-block: var(--spacing-figma-xxl);
 }
 
 .auth-panel {
   width: min(100%, 440px);
-  padding: 36px;
-  border: 1px solid var(--workspace-border);
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.06);
+  padding: var(--spacing-figma-xl);
+  border: var(--spacing-figma-hair) solid var(--color-figma-hairline);
+  border-radius: var(--radius-figma-lg);
+  background: var(--color-figma-canvas);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-figma-overlay-scrim) 6%, transparent);
 }
 
 .auth-panel .section-kicker {
-  margin-bottom: 10px;
+  margin-bottom: var(--spacing-figma-sm);
 }
 
 .auth-panel h1 {
-  margin: 0 0 12px;
-  color: #111;
-  font-size: 32px;
-  font-weight: 620;
-  letter-spacing: -0.05em;
-  line-height: 1.15;
+  margin: 0 0 var(--spacing-figma-sm);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-headline);
+  font-weight: var(--text-figma-headline--font-weight);
+  letter-spacing: var(--text-figma-headline--letter-spacing);
+  line-height: var(--text-figma-headline--line-height);
 }
 
 .auth-lead {
-  margin: 0 0 22px;
-  color: #555;
-  font-size: 14px;
-  line-height: 1.6;
+  margin: 0 0 var(--spacing-figma-lg);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
+  line-height: var(--text-figma-body-sm--line-height);
 }
 
 .auth-notice {
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  margin: 0 0 var(--spacing-figma-md);
+  padding: var(--spacing-figma-sm) var(--spacing-figma-md);
+  border: var(--spacing-figma-hair) solid var(--color-figma-hairline-soft);
+  border-radius: var(--radius-figma-md);
   background: var(--color-figma-block-cream);
-  color: #4b3b15;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
+  line-height: var(--text-figma-body-sm--line-height);
 }
 
 .auth-error {
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border: 1px solid #f2c4c4;
-  border-radius: 12px;
-  background: #fdf1f1;
-  color: #a12525;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 var(--spacing-figma-md);
+  padding: var(--spacing-figma-sm) var(--spacing-figma-md);
+  border: var(--spacing-figma-hair) solid var(--color-figma-accent-magenta);
+  border-radius: var(--radius-figma-md);
+  background: var(--color-figma-block-pink);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
+  line-height: var(--text-figma-body-sm--line-height);
 }
 
 .auth-form {
   display: grid;
-  gap: 16px;
+  gap: var(--spacing-figma-md);
 }
 
 .auth-field {
   display: grid;
-  gap: 6px;
-  color: #333;
-  font-size: 13px;
+  gap: var(--spacing-figma-xxs);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-caption);
+  font-weight: 480;
 }
 
 .auth-field input {
   width: 100%;
   min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #dcdcd8;
-  border-radius: 10px;
-  background: #fff;
-  color: #111;
+  padding: var(--spacing-figma-sm);
+  border: var(--spacing-figma-hair) solid var(--color-figma-hairline);
+  border-radius: var(--radius-figma-md);
+  background: var(--color-figma-canvas);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
 }
 
 .auth-field input:focus-visible {
-  border-color: transparent;
+  border-color: var(--color-figma-accent-magenta);
 }
 
 .auth-hint {
   margin: 0;
-  color: #777;
-  font-size: 12px;
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-caption);
+  font-weight: 330;
+  line-height: 1.45;
 }
 
 .auth-submit {
   min-height: 44px;
-  margin-top: 4px;
-  padding: 10px 20px;
+  margin-top: var(--spacing-figma-xxs);
+  padding: var(--spacing-figma-xs) var(--spacing-figma-lg);
   border: 0;
-  border-radius: 9999px;
-  background: #111;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 560;
+  border-radius: var(--radius-figma-pill);
+  background: var(--color-figma-primary);
+  color: var(--color-figma-on-primary);
+  font-size: var(--text-figma-body-sm);
+  font-weight: 480;
   cursor: pointer;
 }
 
 .auth-submit:hover {
-  background: #2a2a2a;
+  background: var(--color-figma-primary);
+  opacity: 0.86;
 }
 
 .auth-submit:disabled {
@@ -172,27 +202,30 @@
 }
 
 .auth-switch {
-  margin: 20px 0 0;
-  color: #555;
-  font-size: 13px;
+  margin: var(--spacing-figma-lg) 0 0;
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
   text-align: center;
 }
 
 .auth-switch a,
 .auth-back-link {
-  color: #111;
-  font-weight: 540;
+  color: var(--color-figma-ink);
+  font-weight: 480;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .auth-account {
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border: 1px solid var(--workspace-border);
-  border-radius: 12px;
-  background: var(--workspace-canvas);
-  font-size: 13px;
+  margin: 0 0 var(--spacing-figma-md);
+  padding: var(--spacing-figma-sm) var(--spacing-figma-md);
+  border: var(--spacing-figma-hair) solid var(--color-figma-hairline);
+  border-radius: var(--radius-figma-md);
+  background: var(--color-figma-surface-soft);
+  color: var(--color-figma-ink);
+  font-size: var(--text-figma-body-sm);
+  font-weight: var(--text-figma-body-sm--font-weight);
   overflow-wrap: anywhere;
 }
 
@@ -209,8 +242,8 @@
   .header-auth-link,
   .header-auth-logout {
     min-height: 30px;
-    padding-inline: 6px;
-    font-size: 11px;
+    padding-inline: var(--spacing-figma-xs);
+    font-size: var(--text-figma-caption);
   }
 
   .header-auth-user {
@@ -219,23 +252,17 @@
 
   .auth-main {
     min-height: calc(100vh - 120px);
-    padding-block: 28px;
+    padding-block: var(--spacing-figma-xl);
   }
 
   .auth-panel {
-    padding: 24px 20px;
-    border-radius: 18px;
-  }
-
-  .auth-panel h1 {
-    font-size: 28px;
+    padding: var(--spacing-figma-lg);
   }
 }
 
 @media (max-width: 380px) {
   .header-auth-link,
   .header-auth-logout {
-    padding-inline: 4px;
-    font-size: 10px;
+    padding-inline: var(--spacing-figma-xxs);
   }
 }

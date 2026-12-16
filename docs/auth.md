@@ -19,11 +19,15 @@ Better Auth reads its runtime settings from the Worker environment:
 | `BETTER_AUTH_URL` | Public base URL of the deployment, such as `https://sparkdot.example.com`. Recommended in preview and production. |
 
 Local development uses a development default when `BETTER_AUTH_SECRET` is not
-set; production builds require it and fail closed without it. Keep real secrets
-in `.dev.vars` locally and in the deployment environment, never in the
-repository. Production builds set the `Secure` attribute on session cookies and
-enable auth rate limiting; passwords are hashed by Better Auth and session
-cookies are `HttpOnly` and `SameSite=Lax`.
+set; production builds require it with at least 32 characters and fail closed
+otherwise. Keep real secrets in `.dev.vars` locally and in the deployment
+environment, never in the repository. Production builds set the `Secure`
+attribute on session cookies and enable auth rate limiting; passwords are hashed
+by Better Auth and session cookies are `HttpOnly` and `SameSite=Lax`.
+
+Better Auth's built-in rate limiter keeps counters in memory per Worker isolate
+by default. Pair it with Cloudflare edge rate limiting or shared storage when
+global limits across isolates are required.
 
 ## Roles and protected entries
 

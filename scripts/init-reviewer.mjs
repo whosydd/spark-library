@@ -1,18 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { hashPassword } from 'better-auth/crypto'
-import { LOCAL_DATABASE_ID } from './local-d1.mjs'
 import {
-  createCfRunner,
-  parseCfJsonResults,
+  createRemoteD1Target,
+  parseFlagArgs,
   rowsToObjects,
   sqlLiteral,
 } from './d1-catalog.mjs'
+import { createLocalD1Target } from './init-local-d1.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const migrationsDirectory = join(projectRoot, 'migrations')
 const DEFAULT_PASSWORD_ENV = 'SPARKDOT_REVIEWER_PASSWORD'
 
 const usage = `Usage: node scripts/init-reviewer.mjs --email <email> [options]
@@ -41,40 +40,15 @@ function parseArgs(argv) {
     help: false,
   }
 
-  const valueOptions = new Set(['--email', '--name', '--password-env', '--persist-to', '--database-id'])
-  const setOption = (flag, value) => {
-    if (flag === '--email') options.email = value
-    else if (flag === '--name') options.name = value
-    else if (flag === '--password-env') options.passwordEnv = value
-    else if (flag === '--persist-to') options.persistTo = resolve(process.cwd(), value)
-    else if (flag === '--database-id') options.databaseId = value
-  }
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index]
-    if (argument === '--help' || argument === '-h') {
-      options.help = true
-      continue
-    }
-    if (valueOptions.has(argument)) {
-      const value = argv[index + 1]
-      if (!value) throw new Error(`${argument} requires a value`)
-      index += 1
-      setOption(argument, value)
-      continue
-    }
-    const equalsIndex = argument.indexOf('=')
-    if (equalsIndex > 0) {
-      const flag = argument.slice(0, equalsIndex)
-      const value = argument.slice(equalsIndex + 1)
-      if (valueOptions.has(flag)) {
-        if (!value) throw new Error(`${flag} requires a value`)
-        setOption(flag, value)
-        continue
-      }
-    }
-    throw new Error(`Unknown argument: ${argument}`)
-  }
+  parseFlagArgs(argv, {
+    '--help': { takesValue: false, apply: () => { options.help = true } },
+    '-h': { takesValue: false, apply: () => { options.help = true } },
+    '--email': { takesValue: true, apply: (value) => { options.email = value } },
+    '--name': { takesValue: true, apply: (value) => { options.name = value } },
+    '--password-env': { takesValue: true, apply: (value) => { options.passwordEnv = value } },
+    '--persist-to': { takesValue: true, apply: (value) => { options.persistTo = resolve(process.cwd(), value) } },
+    '--database-id': { takesValue: true, apply: (value) => { options.databaseId = value } },
+  })
 
   return options
 }
@@ -107,56 +81,7 @@ function validateOptions(options) {
   }
 }
 
-function createTarget({ persistTo, databaseId }) {
-  const runCf = createCfRunner(projectRoot)
-  if (databaseId) {
-    return {
-      label: `remote database ${databaseId}`,
-      applyMigrations() {
-        runCf(['d1', 'migrations', 'apply', databaseId, '--dir', migrationsDirectory])
-      },
-      executeSql(sql) {
-        return parseCfJsonResults(runCf(['d1', 'raw', databaseId, '--sql', sql]))
-      },
-    }
-  }
-
-  const persist = persistTo === undefined ? [] : ['--persist-to', persistTo]
-  return {
-    label: `local database ${LOCAL_DATABASE_ID}`,
-    applyMigrations() {
-      runCf([
-        'd1',
-        'migrations',
-        'apply',
-        LOCAL_DATABASE_ID,
-        '--local',
-        '--mode',
-        'development',
-        '--dir',
-        migrationsDirectory,
-        ...persist,
-      ])
-    },
-    executeSql(sql) {
-      return parseCfJsonResults(
-        runCf([
-          'd1',
-          'raw',
-          LOCAL_DATABASE_ID,
-          '--local',
-          '--mode',
-          'development',
-          ...persist,
-          '--sql',
-          sql,
-        ]),
-      )
-    },
-  }
-}
-
-function findReviewerAccount(target, email) {
+function findAccountByEmail(target, email) {
   const [result] = target.executeSql(
     `SELECT id, email, role FROM "user" WHERE lower(email) = ${sqlLiteral(email)} LIMIT 1`,
   )
@@ -181,10 +106,12 @@ function readNewAccountPassword(passwordEnv) {
 }
 
 export async function initReviewer(options) {
-  const target = createTarget(options)
+  const target = options.databaseId
+    ? createRemoteD1Target(projectRoot, options.databaseId)
+    : createLocalD1Target(options.persistTo)
   target.applyMigrations()
 
-  const existing = findReviewerAccount(target, options.email)
+  const existing = findAccountByEmail(target, options.email)
   const now = new Date().toISOString()
   let outcome
 
@@ -210,7 +137,7 @@ VALUES (${sqlLiteral(randomUUID())}, ${sqlLiteral(userId)}, 'credential', ${sqlL
     outcome = `Initialized Reviewer ${options.email} in ${target.label}.`
   }
 
-  const verified = findReviewerAccount(target, options.email)
+  const verified = findAccountByEmail(target, options.email)
   if (!verified || verified.role !== 'reviewer') {
     throw new Error(`could not verify Reviewer role for ${options.email} in ${target.label}`)
   }
