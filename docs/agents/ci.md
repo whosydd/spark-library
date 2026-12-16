@@ -28,7 +28,8 @@ This repo's issue-to-merged-PR workflow spans the local `dispatch` skill and Git
 | `.github/workflows/pr-closeout.yml` | On merged PR: runs `.github/scripts/closeout-issues.sh`. |
 | `.github/claude-review-prompt.md` | Differentiated final-state review prompt. |
 | `.github/scripts/prepare-claude-review.sh` | Builds PR + linked-issue + diff context with the read-only PR metadata step. |
-| `.github/scripts/run-claude-review.sh` | Invokes Claude Code CLI with `Read/Grep/Glob` only and writes report/status. |
+| `.github/scripts/run-claude-review.sh` | Invokes Claude Code CLI with `Read/Grep/Glob` only, streams live progress, and writes report/status. |
+| `.github/scripts/format-claude-stream.mjs` | Formats Claude `stream-json` into Actions log progress (tool calls, 10s heartbeats, final result). |
 | `.github/scripts/publish-claude-review.sh` | Creates or updates the sticky `<!-- dispatch-claude-review -->` PR comment. |
 | `.github/scripts/closeout-issues.sh` | Shared idempotent issue comment/close/label cleanup. |
 | `.pi/skills/dispatch/scripts/ticket-control.sh` | Local multi-round implement/review/fix controller; notifies main for every terminal state. |
@@ -73,6 +74,12 @@ Security behavior:
 - `claude-review` runs only for PRs whose head repo is this repository and that are not drafts; fork PRs skip the job and never receive the secret.
 - The Claude step has no `GH_TOKEN` and only `Read/Grep/Glob` tools; the PR comment is published by a separate step without the model secret.
 - If `ANTHROPIC_API_KEY` is missing, the job fails and posts a comment explaining the missing secret, so auto-merge cannot bypass review.
+
+## Progress visibility and non-blocking main session
+
+- The `Run Claude final gate review` step uses `claude --output-format stream-json --include-partial-messages --verbose` piped through `.github/scripts/format-claude-stream.mjs`. Actions step logs show initialization, tool calls, 10-second heartbeats with elapsed time/generated characters/phase, and the final output; `claude-stream.jsonl` is also saved in the job temp dir for troubleshooting. Open the pending `claude-review` check link from the PR to watch live progress.
+- The main Pi session must never block polling GitHub: no `sleep` loops, `gh run watch`, or `gh pr checks --watch`. It opens/enables auto-merge, starts `pr-watch.sh`, reports, and ends its turn. Watcher `[pr]` messages arrive through `rex send` when action is needed or the PR merges.
+- If a run exceeds the 900-second step timeout, the workflow fails with an explicit timeout report comment; rerun the failed job from the Actions page after fixing configuration.
 
 ## Local watcher and closeout commands
 

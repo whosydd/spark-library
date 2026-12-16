@@ -198,18 +198,18 @@ done
      "bash '${skill_dir}/scripts/pr-watch.sh' --ticket '${n}' --repo '${repo}' --pr '${pr_number}' --branch '${branch}' --worktree '${worktree}' --state-dir '${state_dir}' --notify-block '${main_block}'"
    ```
    若 `rex send` 失败，向用户报告并说明 watcher 未启动。watcher 全量事件写入 `${state_dir}/pr-events.log`；最新 Claude 最终门禁评论另存 `${state_dir}/pr-watch/last-claude-review.md`。
-7. 向用户汇报 PR URL、分支、auto-merge 已开启、watcher 已启动，然后结束本轮。不要等待检查或合并。
+7. 向用户汇报 PR URL、分支、auto-merge 已开启、watcher 已启动，然后立即结束本轮。**主会话任何阶段都不要阻塞**：不要 `sleep`、不要 `gh run watch` / `gh pr checks --watch`、不要轮询 PR/CI；进度看 GitHub Actions 实时日志（见 4.2），失败或合并由 watcher 通过 `rex send` 发 `[pr]` 通知主会话后再行动。
 
 ### 4.2 GitHub 侧自动化（由仓库工作流执行）
 
 - `verify`：`npm ci`、`npx tsc --noEmit`、`npm run build`、Playwright Chromium 全量测试；required check。
-- `claude-review`：**差异化最终门禁**，不是本地两轴评审的重复。使用 `.github/claude-review-prompt.md` 做单次只读“最终状态”检查（最终 diff 范围、残留文件/生成物、高风险集成改动、验证声明与测试匹配、明显阻塞缺陷）；同一模型也可以，但 prompt 与深度不同。Claude Code CLI 通过 `ANTHROPIC_API_KEY` Secret 和可选 `ANTHROPIC_BASE_URL`、`CLAUDE_REVIEW_MODEL` 变量运行；只读工具 `Read/Grep/Glob`。报告以 sticky 评论 `<!-- dispatch-claude-review -->` 更新，`FINDINGS: 0` 才通过；有阻塞发现或运行失败则 job 失败，阻断自动合并。
+- `claude-review`：**差异化最终门禁**，不是本地两轴评审的重复。使用 `.github/claude-review-prompt.md` 做单次只读“最终状态”检查（最终 diff 范围、残留文件/生成物、高风险集成改动、验证声明与测试匹配、明显阻塞缺陷）；同一模型也可以，但 prompt 与深度不同。Claude Code CLI 通过 `ANTHROPIC_API_KEY` Secret 和可选 `ANTHROPIC_BASE_URL`、`CLAUDE_REVIEW_MODEL` 运行（变量或同名 Secret 均可）；只读工具 `Read/Grep/Glob`。工作流以 `stream-json` 实时把进度打印到 Actions step 日志（初始化、工具调用、每 10 秒心跳与生成字符数），并保存 `claude-stream.jsonl` 供下载；用户打开 PR 的 `claude-review` check 链接即可看到实时情况，不必让主会话轮询。报告以 sticky 评论 `<!-- dispatch-claude-review -->` 更新，`FINDINGS: 0` 才通过；有阻塞发现或运行失败则 job 失败，阻断自动合并。
 - 自动合并：main ruleset 需要 `verify` 与 `claude-review` 两个必需检查通过且无未解决线程；仓库开启 `allow_auto_merge`。GitHub 用 squash 合并，并在合并后自动删除远端分支。
 - `PR closeout`：`pull_request.closed` 且已合并时，幂等关闭 PR 关联 issue、留下合并 commit 指针评论并移除队列标签（`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`）。Secret/变量配置与本地初始化见 `docs/agents/ci.md`。
 
 ### 4.3 处理 `[pr]` 通知（watcher 发到主会话）
 
-先读取 `${state_dir}/pr-events.log` 末尾；需要时运行 `gh pr view "$pr_number" --repo "$repo" --comments`、`gh pr checks "$pr_number" --repo "$repo"`。按事件处理：
+先读取 `${state_dir}/pr-events.log` 末尾；需要时运行 `gh pr view "$pr_number" --repo "$repo" --comments`、`gh pr checks "$pr_number" --repo "$repo"`。按事件处理并尽快结束本轮，不要阻塞等待下一次 watcher 事件：
 
 - **检查失败 / CHANGES_REQUESTED / 冲突**：
   1. 向用户简要报告失败项、PR URL 和报告路径。

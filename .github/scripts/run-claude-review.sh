@@ -10,8 +10,11 @@ error_log="${work_dir}/claude-stderr.txt"
 mkdir -p "$work_dir"
 rm -f "$report_file" "$status_file" "$raw_output" "$error_log"
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 write_error() {
   local message="$1"
+  printf '%s\n' "$message"
   {
     printf '## Claude PR 最终门禁：无法完成评审\n\n'
     printf '%s\n\n' "$message"
@@ -46,24 +49,32 @@ if [ -n "${CLAUDE_REVIEW_MODEL:-}" ]; then
   export ANTHROPIC_DEFAULT_OPUS_MODEL="$CLAUDE_REVIEW_MODEL"
 fi
 
-set -- --bare --no-session-persistence --output-format text --permission-mode dontAsk --tools "Read,Grep,Glob" --allowedTools "Read,Grep,Glob"
+set -- --bare --no-session-persistence --output-format stream-json --include-partial-messages --verbose --permission-mode dontAsk --tools "Read,Grep,Glob" --allowedTools "Read,Grep,Glob"
 if [ -n "${CLAUDE_REVIEW_MODEL:-}" ]; then
   set -- "$@" --model "$CLAUDE_REVIEW_MODEL"
 fi
 
+stream_log="${work_dir}/claude-stream.jsonl"
+formatter="${SCRIPT_DIR}/format-claude-stream.mjs"
+printf '[claude] 启动评审：模型=%s，base_url=%s，日志与进度将实时输出到当前 step。\n' "${CLAUDE_REVIEW_MODEL:-default}" "${ANTHROPIC_BASE_URL:-default}"
+
 if command -v timeout >/dev/null 2>&1; then
-  timeout 900 claude "$@" < "$prompt_file" > "$raw_output" 2> "$error_log"
-  claude_exit=$?
+  timeout 900 claude "$@" < "$prompt_file" 2> "$error_log" | tee "$stream_log" | node "$formatter" "$raw_output"
+  claude_exit=${PIPESTATUS[0]}
 else
-  claude "$@" < "$prompt_file" > "$raw_output" 2> "$error_log"
-  claude_exit=$?
+  claude "$@" < "$prompt_file" 2> "$error_log" | tee "$stream_log" | node "$formatter" "$raw_output"
+  claude_exit=${PIPESTATUS[0]}
 fi
 
 if [ "$claude_exit" -ne 0 ] || [ ! -s "$raw_output" ]; then
   reason="Claude Code 退出码 ${claude_exit}，未产生有效输出。"
+  if [ "$claude_exit" -eq 124 ]; then
+    reason="Claude Code 运行超过 900 秒已被终止。"
+  fi
   if [ -s "$error_log" ]; then
     reason="${reason} stderr 前 1000 字符：$(head -c 1000 "$error_log" | tr '\n' ' ')"
   fi
+  printf '%s\n' "$reason"
   {
     printf '## Claude PR 最终门禁：运行失败\n\n'
     printf '%s\n\n' "$reason"
@@ -87,7 +98,9 @@ fi
 
 if [ "$findings" -eq 0 ]; then
   printf 'clean\n' > "$status_file"
+  printf '[claude] 评审门禁结果：clean（FINDINGS=0）\n'
 else
   printf 'findings\n' > "$status_file"
+  printf '[claude] 评审门禁结果：findings（FINDINGS=%s）\n' "$findings"
 fi
 exit 0
