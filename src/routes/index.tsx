@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
+import type { KeyboardEvent, TouchEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
+import { SparkIcon } from '../auth/brand-lockup'
 import type { Site } from '../catalog/site'
 import { getCatalog } from '../server/catalog.functions'
+import { SiteFooter, SiteHeader } from '../site-chrome'
 
 type SearchState = {
   q?: string
@@ -122,36 +124,6 @@ function CatalogFailure({ kicker, title, description }: { kicker: string; title:
       </main>
       <SiteFooter />
     </div>
-  )
-}
-
-function BrandLockup({ footer = false }: { footer?: boolean }) {
-  return (
-    <a className={footer ? 'brand footer-brand' : 'brand'} href="/" aria-label={footer ? undefined : 'SparkDot 首页'}>
-      <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-      <span className="brand-name">Spark<span>Dot</span></span>
-    </a>
-  )
-}
-
-function SiteHeader({ children }: { children?: ReactNode }) {
-  return (
-    <header className="site-header">
-      <div className="header-inner">
-        <BrandLockup />
-        {children}
-      </div>
-    </header>
-  )
-}
-
-function SiteFooter({ children }: { children?: ReactNode }) {
-  return (
-    <footer className="site-footer page-width">
-      <BrandLockup footer />
-      <p>为每一次创造，收藏一点好灵感。</p>
-      {children}
-    </footer>
   )
 }
 
@@ -883,15 +855,6 @@ function CategoryIcon({ category }: { category: string }) {
   }
   const drawing = drawings[category as keyof typeof drawings] ?? drawings['全部资源']
   return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{drawing}</svg>
-}
-
-function SparkIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" fill="currentColor" />
-      <path d="m19 2 .9 2.1L22 5l-2.1.9L19 8l-.9-2.1L16 5l2.1-.9L19 2Z" fill="currentColor" opacity=".6" />
-    </svg>
-  )
 }
 
 function SearchIcon() {

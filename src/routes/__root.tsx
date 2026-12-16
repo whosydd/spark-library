@@ -5,8 +5,11 @@ import figmaCss from '../figma-workspace.css?url'
 import featuredCarouselCss from '../featured-carousel.css?url'
 import mobileCatalogCss from '../mobile-catalog.css?url'
 import mobilePreviewCss from '../mobile-preview.css?url'
+import authCss from '../auth.css?url'
+import { getSession } from '../server/auth.functions'
 
 export const Route = createRootRoute({
+  beforeLoad: async () => ({ session: await getSession() }),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -24,6 +27,7 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: featuredCarouselCss },
       { rel: 'stylesheet', href: mobileCatalogCss },
       { rel: 'stylesheet', href: mobilePreviewCss },
+      { rel: 'stylesheet', href: authCss },
     ],
   }),
   shellComponent: RootDocument,

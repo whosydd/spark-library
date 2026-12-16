@@ -184,6 +184,36 @@ function loadCatalog(inputPath, projectRoot) {
   return catalog
 }
 
+export function parseFlagArgs(argv, flags) {
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index]
+    const direct = Object.hasOwn(flags, argument) ? flags[argument] : undefined
+    if (direct && !direct.takesValue) {
+      direct.apply()
+      continue
+    }
+    if (direct?.takesValue) {
+      const value = argv[index + 1]
+      if (!value) throw new Error(`${argument} requires a value`)
+      index += 1
+      direct.apply(value)
+      continue
+    }
+    const equalsIndex = argument.indexOf('=')
+    if (equalsIndex > 0) {
+      const flag = argument.slice(0, equalsIndex)
+      const value = argument.slice(equalsIndex + 1)
+      const spec = Object.hasOwn(flags, flag) ? flags[flag] : undefined
+      if (spec?.takesValue) {
+        if (!value) throw new Error(`${flag} requires a value`)
+        spec.apply(value)
+        continue
+      }
+    }
+    throw new Error(`Unknown argument: ${argument}`)
+  }
+}
+
 export function parseCatalogArgs(argv, {
   projectRoot,
   allowPersistTo = false,
@@ -200,43 +230,20 @@ export function parseCatalogArgs(argv, {
     help: false,
   }
 
-  const valueOptions = new Set(['--input'])
-  if (allowPersistTo) valueOptions.add('--persist-to')
-  if (allowDatabaseId) valueOptions.add('--database-id')
-  if (allowUrl) valueOptions.add('--url')
-
-  const setOption = (argument, value) => {
-    if (argument === '--input') options.inputPath = resolve(process.cwd(), value)
-    else if (argument === '--persist-to') options.persistTo = resolve(process.cwd(), value)
-    else if (argument === '--database-id') options.databaseId = value
-    else if (argument === '--url') options.url = value
-  }
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index]
-    if (argument === '--help' || argument === '-h') {
-      options.help = true
-      continue
-    }
-    if (valueOptions.has(argument)) {
-      const value = argv[index + 1]
-      if (!value) throw new Error(`${argument} requires a value`)
-      index += 1
-      setOption(argument, value)
-      continue
-    }
-    const equalsIndex = argument.indexOf('=')
-    if (equalsIndex > 0) {
-      const flag = argument.slice(0, equalsIndex)
-      const value = argument.slice(equalsIndex + 1)
-      if (valueOptions.has(flag)) {
-        if (!value) throw new Error(`${flag} requires a value`)
-        setOption(flag, value)
-        continue
-      }
-    }
-    throw new Error(`Unknown argument: ${argument}`)
-  }
+  parseFlagArgs(argv, {
+    '--help': { takesValue: false, apply: () => { options.help = true } },
+    '-h': { takesValue: false, apply: () => { options.help = true } },
+    '--input': { takesValue: true, apply: (value) => { options.inputPath = resolve(process.cwd(), value) } },
+    ...(allowPersistTo
+      ? { '--persist-to': { takesValue: true, apply: (value) => { options.persistTo = resolve(process.cwd(), value) } } }
+      : {}),
+    ...(allowDatabaseId
+      ? { '--database-id': { takesValue: true, apply: (value) => { options.databaseId = value } } }
+      : {}),
+    ...(allowUrl
+      ? { '--url': { takesValue: true, apply: (value) => { options.url = value } } }
+      : {}),
+  })
 
   if (!options.help && allowDatabaseId && (!options.databaseId || !options.databaseId.trim())) {
     throw new Error(
