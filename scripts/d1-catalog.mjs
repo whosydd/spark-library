@@ -187,7 +187,7 @@ function loadCatalog(inputPath, projectRoot) {
 export function parseFlagArgs(argv, flags) {
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index]
-    const direct = flags[argument]
+    const direct = Object.hasOwn(flags, argument) ? flags[argument] : undefined
     if (direct && !direct.takesValue) {
       direct.apply()
       continue
@@ -203,7 +203,7 @@ export function parseFlagArgs(argv, flags) {
     if (equalsIndex > 0) {
       const flag = argument.slice(0, equalsIndex)
       const value = argument.slice(equalsIndex + 1)
-      const spec = flags[flag]
+      const spec = Object.hasOwn(flags, flag) ? flags[flag] : undefined
       if (spec?.takesValue) {
         if (!value) throw new Error(`${flag} requires a value`)
         spec.apply(value)

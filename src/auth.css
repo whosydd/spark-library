@@ -230,7 +230,8 @@
 }
 
 @media (max-width: 720px) {
-  .header-jump {
+  .auth-shell .header-jump,
+  .header-inner:has(.header-auth[data-signed-in='true']) .header-jump {
     display: none;
   }
 
@@ -261,6 +262,10 @@
 }
 
 @media (max-width: 380px) {
+  .header-auth-guest-submit {
+    display: none;
+  }
+
   .header-auth-link,
   .header-auth-logout {
     padding-inline: var(--spacing-figma-xxs);

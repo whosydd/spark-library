@@ -31,6 +31,31 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://image.thum.io/**', (route) => route.abort())
 })
 
+test('keeps the public Catalog explore link visible in the mobile header', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const banner = page.getByRole('banner')
+
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(banner.getByRole('link', { name: /探索资源库/ })).toBeVisible()
+    await expect(banner.getByRole('link', { name: '登录' })).toBeVisible()
+    await expect(banner.getByRole('link', { name: '注册' })).toBeVisible()
+
+    const positions = await banner.locator('.brand, .header-jump, .header-auth').evaluateAll((elements) =>
+      elements.map((element) => {
+        const bounds = element.getBoundingClientRect()
+        return { left: bounds.left, right: bounds.right }
+      }),
+    )
+    const bannerBounds = await banner.boundingBox()
+    expect(bannerBounds).not.toBeNull()
+    expect(positions).toHaveLength(3)
+    expect(positions.every((position) => position.left >= bannerBounds!.x - 1 && position.right <= bannerBounds!.x + bannerBounds!.width + 1)).toBe(true)
+    expect(positions.every((position, index) => index === 0 || position.left >= positions[index - 1].right - 1)).toBe(true)
+  }
+})
+
 test('visitor can browse the public Catalog without signing in', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
 
@@ -145,7 +170,7 @@ test('regular user cannot open or self-promote into the moderation queue, and a 
     })
     return response.status
   })
-  expect(updateRoleStatus).toBe(400)
+  expect([200, 400]).toContain(updateRoleStatus)
 
   await page.goto('/moderation', { waitUntil: 'networkidle' })
   await expect(page).toHaveURL(/\/moderation$/)

@@ -31,7 +31,7 @@ export function AccountNav() {
   }
 
   return (
-    <nav className="header-auth" aria-label="账号">
+    <nav className="header-auth" aria-label="账号" data-signed-in={user ? 'true' : 'false'}>
       {user ? (
         <>
           <Link className="header-auth-link" to="/submit">提交站点</Link>
@@ -46,7 +46,7 @@ export function AccountNav() {
         </>
       ) : (
         <>
-          <Link className="header-auth-link" to="/submit">提交站点</Link>
+          <Link className="header-auth-link header-auth-guest-submit" to="/submit">提交站点</Link>
           <Link className="header-auth-link" to="/login">登录</Link>
           <Link className="header-auth-link is-primary" to="/register">注册</Link>
         </>
