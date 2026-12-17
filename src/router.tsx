@@ -8,6 +8,8 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    // Each child route match (including future routes) renders its own error boundary from this
+    // shared default; __root also sets errorComponent explicitly for root-level failures.
     defaultErrorComponent: RouteErrorPage,
   })
 }

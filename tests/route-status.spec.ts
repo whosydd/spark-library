@@ -29,7 +29,7 @@ test('shows a Chinese 404 page with site chrome and a Catalog return link', asyn
   await expect(page.getByRole('article')).toHaveCount(295)
 })
 
-test('shows the shared Chinese error boundary when a route fails to load', async ({ page }) => {
+test('shows the shared Chinese error boundary when the root route fails to load', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
   await page.route('**/_serverFn/**', (route) =>
     route.fulfill({ status: 500, contentType: 'text/plain', body: 'Server failure' }),
@@ -53,4 +53,24 @@ test('shows the shared Chinese error boundary when a route fails to load', async
   await errorPanel.getByRole('button', { name: '刷新重试' }).click()
   await expect(page).toHaveURL(/\/login\?redirect=%2Fsubmit$/)
   await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
+})
+
+test('shows the shared Chinese error boundary when a child route fails to load', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  let serverFnRequests = 0
+  await page.route('**/_serverFn/**', (route) => {
+    serverFnRequests += 1
+    if (serverFnRequests === 1) return route.continue()
+    return route.fulfill({ status: 500, contentType: 'text/plain', body: 'Server failure' })
+  })
+
+  await page.getByRole('banner').getByRole('link', { name: '提交站点' }).click()
+  await expect(page).toHaveURL(/\/submit$/)
+
+  const errorPanel = page.getByRole('alert')
+  await expect(errorPanel).toBeVisible()
+  await expect(errorPanel.getByRole('heading', { name: '页面暂时无法加载' })).toBeVisible()
+  await expect(errorPanel.getByRole('button', { name: '刷新重试' })).toBeVisible()
+  await expect(errorPanel.getByRole('link', { name: '返回资源库' })).toBeVisible()
+  expect(serverFnRequests).toBeGreaterThanOrEqual(2)
 })

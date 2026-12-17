@@ -5,13 +5,11 @@ import { AuthPanel, AuthTextField } from '../auth/auth-form'
 import { registerErrorMessage } from '../auth/form-errors'
 import { ensureSignedOut, validateAuthRedirectSearch } from '../auth/redirect'
 import { useAuthSubmit } from '../auth/use-auth-submit'
-import { RouteErrorPage } from '../route-status'
 
 export const Route = createFileRoute('/register')({
   validateSearch: validateAuthRedirectSearch,
   beforeLoad: ({ context, search }) => ensureSignedOut(context.session, search),
   component: RegisterPage,
-  errorComponent: RouteErrorPage,
 })
 
 function RegisterPage() {

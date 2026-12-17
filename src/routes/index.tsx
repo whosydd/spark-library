@@ -4,6 +4,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import mobileFiltersCss from '../mobile-filters.css?url'
 import { SparkIcon } from '../auth/brand-lockup'
 import type { Site } from '../catalog/site'
+import { ReloadAction, StatusPage } from '../route-status'
 import { getCatalog } from '../server/catalog.functions'
 import { SiteFooter, SiteHeader } from '../site-chrome'
 
@@ -76,7 +77,6 @@ export const Route = createFileRoute('/')({
   },
   head: () => ({ links: [{ rel: 'stylesheet', href: mobileFiltersCss }] }),
   component: LibraryPage,
-  errorComponent: CatalogRouteError,
 })
 
 function LibraryPage() {
@@ -87,43 +87,13 @@ function LibraryPage() {
 
 function CatalogUnavailable() {
   return (
-    <CatalogFailure
+    <StatusPage
+      role="alert"
       kicker="CATALOG UNAVAILABLE"
       title="资源库暂时无法加载"
       description="服务暂时不可用，资源库并没有被清空。请稍后刷新页面重试。"
+      actions={<ReloadAction />}
     />
-  )
-}
-
-function CatalogRouteError() {
-  return (
-    <CatalogFailure
-      kicker="PAGE UNAVAILABLE"
-      title="页面暂时无法加载"
-      description="页面遇到了意外问题，请稍后刷新页面重试。"
-    />
-  )
-}
-
-function CatalogFailure({ kicker, title, description }: { kicker: string; title: string; description: string }) {
-  return (
-    <div className="app-shell catalog-unavailable-shell">
-      <SiteHeader />
-      <main className="catalog-unavailable page-width">
-        <section className="catalog-unavailable-panel" role="alert" aria-labelledby="catalog-failure-title">
-          <span className="catalog-unavailable-icon" aria-hidden="true">
-            <AlertIcon />
-          </span>
-          <p className="section-kicker">{kicker}</p>
-          <h1 id="catalog-failure-title">{title}</h1>
-          <p>{description}</p>
-          <button className="catalog-unavailable-retry" type="button" onClick={() => window.location.reload()}>
-            刷新重试
-          </button>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
   )
 }
 
@@ -1093,15 +1063,6 @@ function LivePreviewDialog({ site, onClose }: { site: Site; onClose: () => void 
         </div>
       </div>
     </dialog>
-  )
-}
-
-function AlertIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M12 7.5v5.5m0 3.5v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
   )
 }
 
