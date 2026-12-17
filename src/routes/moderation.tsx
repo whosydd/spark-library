@@ -1,5 +1,6 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { AuthShell } from '../auth/auth-shell'
+import { RouteErrorPage } from '../route-status'
 import { getModerationAccess } from '../server/auth.functions'
 
 export const Route = createFileRoute('/moderation')({
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/moderation')({
     return access
   },
   component: ModerationPage,
+  errorComponent: RouteErrorPage,
 })
 
 function ModerationPage() {

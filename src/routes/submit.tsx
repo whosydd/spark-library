@@ -1,5 +1,6 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { AuthShell } from '../auth/auth-shell'
+import { RouteErrorPage } from '../route-status'
 import { getSubmissionAccess } from '../server/auth.functions'
 
 export const Route = createFileRoute('/submit')({
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/submit')({
     return access
   },
   component: SubmitPage,
+  errorComponent: RouteErrorPage,
 })
 
 function SubmitPage() {

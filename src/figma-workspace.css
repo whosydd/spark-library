@@ -2398,6 +2398,44 @@ input:focus-visible {
   color: var(--color-figma-primary);
 }
 
+.route-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-figma-sm);
+  margin-top: var(--spacing-figma-lg);
+}
+
+.route-status-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--spacing-figma-md);
+  border: 1px solid var(--color-figma-primary);
+  border-radius: var(--radius-figma-pill);
+  background: var(--color-figma-primary);
+  color: var(--color-figma-on-primary);
+  font-size: var(--text-figma-caption);
+  font-weight: 480;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.route-status-action:hover {
+  background: var(--color-figma-canvas);
+  color: var(--color-figma-primary);
+}
+
+.route-status-action-secondary {
+  background: var(--color-figma-canvas);
+  color: var(--color-figma-primary);
+}
+
+.route-status-action-secondary:hover {
+  background: var(--color-figma-surface-soft);
+}
+
 .empty-state {
   min-height: 300px;
   justify-content: center;
