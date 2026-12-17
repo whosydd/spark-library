@@ -6,6 +6,7 @@ import featuredCarouselCss from '../featured-carousel.css?url'
 import mobileCatalogCss from '../mobile-catalog.css?url'
 import mobilePreviewCss from '../mobile-preview.css?url'
 import authCss from '../auth.css?url'
+import { NotFoundPage, RouteErrorPage } from '../route-status'
 import { getSession } from '../server/auth.functions'
 
 export const Route = createRootRoute({
@@ -31,6 +32,8 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFoundPage,
+  errorComponent: RouteErrorPage,
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
