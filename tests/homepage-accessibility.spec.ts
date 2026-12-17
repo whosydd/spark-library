@@ -50,9 +50,12 @@ test('keeps carousel arrows and search hints above contrast thresholds', async (
       return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
     }
     const contrast = (foreground: string, background: string) => {
-      const a = luminance(parse(foreground))
-      const b = luminance(parse(background))
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      const foregroundLuminance = luminance(parse(foreground))
+      const backgroundLuminance = luminance(parse(background))
+      return (
+        (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+        (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+      )
     }
     const arrowButtons = [
       '.featured-arrow-controls button:first-child',
