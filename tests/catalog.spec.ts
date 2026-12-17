@@ -26,9 +26,10 @@ test.beforeEach(async ({ page }) => {
 test('renders the full catalog in one main landmark', async ({ page }) => {
   await expect(page.getByRole('main')).toHaveCount(1)
   await expect(page.getByRole('article')).toHaveCount(295)
-  const resourceUrls = await page.getByRole('article').getByRole('link').evaluateAll((links) =>
-    links.map((link) => (link as HTMLAnchorElement).href),
-  )
+  const resourceUrls = await page
+    .getByRole('article')
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))
   expect(new Set(resourceUrls).size).toBe(295)
   await expect(page.getByRole('group', { name: '按用途筛选站点' }).getByRole('button')).toHaveCount(12)
 })
@@ -49,7 +50,10 @@ test('resource cards explain their use and mark paid features', async ({ page })
   await expect(shadcn).toContainText(shadcnSite.description)
   await expect(shadcn).toContainText(shadcnSite.useCase)
   await expect(shadcn.getByRole('list', { name: '功能标签' }).getByRole('listitem')).toHaveText(shadcnSite.tags)
-  await expect(shadcn.getByRole('link', { name: `打开 ${shadcnSite.name} 网站` })).toHaveAttribute('href', shadcnSite.url)
+  await expect(shadcn.getByRole('link', { name: `打开 ${shadcnSite.name} 网站` })).toHaveAttribute(
+    'href',
+    shadcnSite.url,
+  )
   await expect(shadcn.getByText('付费功能')).toHaveCount(0)
   await expect(motionInDesign.getByText('付费功能')).toBeVisible()
 })
@@ -235,9 +239,7 @@ test('keeps preview usable when reduced motion is requested', async ({ page }) =
 
   await trigger.focus()
   await expect(action).toBeVisible()
-  expect(
-    await action.evaluate((element) => getComputedStyle(element, '::before').display),
-  ).toBe('none')
+  expect(await action.evaluate((element) => getComputedStyle(element, '::before').display)).toBe('none')
   await page.keyboard.press('Space')
   await expect(page.getByRole('dialog', { name: 'shadcn/ui 原始网页预览' })).toBeVisible()
 })

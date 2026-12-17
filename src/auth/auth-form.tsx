@@ -19,11 +19,21 @@ export function AuthPanel({
   return (
     <AuthShell>
       <section className="auth-panel" aria-labelledby="auth-title">
-        <p className="section-kicker">ACCOUNT <span>/ {kickerSuffix}</span></p>
+        <p className="section-kicker">
+          ACCOUNT <span>/ {kickerSuffix}</span>
+        </p>
         <h1 id="auth-title">{title}</h1>
         <p className="auth-lead">{lead}</p>
-        {notice && <p className="auth-notice" role="status">{notice}</p>}
-        {error && <p className="auth-error" role="alert">{error}</p>}
+        {notice && (
+          <p className="auth-notice" role="status">
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
         {children}
       </section>
     </AuthShell>
@@ -64,7 +74,11 @@ export function AuthTextField({
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
-      {hint && <p className="auth-hint" id={hintId}>{hint}</p>}
+      {hint && (
+        <p className="auth-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

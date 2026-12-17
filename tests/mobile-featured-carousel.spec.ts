@@ -2,10 +2,12 @@ import { expect, test } from '@playwright/test'
 import { expectNoHorizontalOverflow } from './helpers/mobile-layout'
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://image.thum.io/**', (route) => route.fulfill({
-    contentType: 'image/svg+xml',
-    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
-  }))
+  await page.route('https://image.thum.io/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
+    }),
+  )
   await page.goto('/', { waitUntil: 'networkidle' })
 })
 
@@ -34,7 +36,9 @@ test.describe('featured carousel on a phone', () => {
     expect(categoryBounds!.x).toBeGreaterThanOrEqual(slideBounds!.x - 1)
     expect(categoryBounds!.x + categoryBounds!.width).toBeLessThanOrEqual(slideBounds!.x + slideBounds!.width + 1)
     expect(previewActionBounds!.x).toBeGreaterThanOrEqual(slideBounds!.x - 1)
-    expect(previewActionBounds!.x + previewActionBounds!.width).toBeLessThanOrEqual(slideBounds!.x + slideBounds!.width + 1)
+    expect(previewActionBounds!.x + previewActionBounds!.width).toBeLessThanOrEqual(
+      slideBounds!.x + slideBounds!.width + 1,
+    )
 
     await expectNoHorizontalOverflow(page)
 
@@ -44,12 +48,14 @@ test.describe('featured carousel on a phone', () => {
     }))
     expect(carouselWidths.content).toBeLessThanOrEqual(carouselWidths.client)
 
-    const controlSizes = await carousel.getByRole('button', { name: /^(上一个精选资源|下一个精选资源|显示精选资源：)/ }).evaluateAll((buttons) =>
-      buttons.map((button) => {
-        const { width, height } = button.getBoundingClientRect()
-        return { width, height }
-      }),
-    )
+    const controlSizes = await carousel
+      .getByRole('button', { name: /^(上一个精选资源|下一个精选资源|显示精选资源：)/ })
+      .evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { width, height } = button.getBoundingClientRect()
+          return { width, height }
+        }),
+      )
     expect(controlSizes.length).toBe(6)
     expect(controlSizes.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true)
   })

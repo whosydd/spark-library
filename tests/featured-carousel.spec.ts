@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://image.thum.io/**', (route) => route.fulfill({
-    contentType: 'image/svg+xml',
-    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
-  }))
+  await page.route('https://image.thum.io/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
+    }),
+  )
   await page.goto('/', { waitUntil: 'networkidle' })
 })
 
@@ -129,7 +131,9 @@ test('removes carousel motion when reduced motion is requested', async ({ page }
   await carousel.getByRole('button', { name: '下一个精选资源' }).click()
 
   await expect(carousel.getByRole('group', { name: '第 2 项：Realtime Colors' })).toBeVisible()
-  expect(await carousel.locator('.featured-slide').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  expect(await carousel.locator('.featured-slide').evaluate((element) => getComputedStyle(element).animationName)).toBe(
+    'none',
+  )
 })
 
 test.describe('touch carousel', () => {
@@ -139,8 +143,7 @@ test.describe('touch carousel', () => {
     const carousel = page.getByRole('region', { name: '精选资源轮播' })
 
     await carousel.evaluate((element) => {
-      const touchAt = (clientX: number) =>
-        new Touch({ identifier: 1, target: element, clientX, clientY: 180 })
+      const touchAt = (clientX: number) => new Touch({ identifier: 1, target: element, clientX, clientY: 180 })
       const dispatchTouch = (type: string, clientX: number, touches: Touch[]) => {
         element.dispatchEvent(
           new TouchEvent(type, {

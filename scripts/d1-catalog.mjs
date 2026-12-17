@@ -129,9 +129,7 @@ function buildImportSql(sites) {
 
   const flushRows = () => {
     if (rows.length === 0) return
-    statements.push(
-      `INSERT INTO sites (${SITE_COLUMNS.join(', ')}) VALUES ${rows.join(', ')}`,
-    )
+    statements.push(`INSERT INTO sites (${SITE_COLUMNS.join(', ')}) VALUES ${rows.join(', ')}`)
     rows = []
     statementBytes = 0
   }
@@ -154,9 +152,7 @@ function buildImportSql(sites) {
 export function rowsToObjects(result) {
   const columns = result?.results?.columns ?? []
   const rows = result?.results?.rows ?? []
-  return rows.map((row) =>
-    Object.fromEntries(columns.map((column, index) => [column, row[index]])),
-  )
+  return rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]])))
 }
 
 function formatPath(projectRoot, path) {
@@ -214,14 +210,17 @@ export function parseFlagArgs(argv, flags) {
   }
 }
 
-export function parseCatalogArgs(argv, {
-  projectRoot,
-  allowPersistTo = false,
-  allowDatabaseId = false,
-  allowUrl = false,
-  defaultDatabaseId,
-  defaultUrl,
-} = {}) {
+export function parseCatalogArgs(
+  argv,
+  {
+    projectRoot,
+    allowPersistTo = false,
+    allowDatabaseId = false,
+    allowUrl = false,
+    defaultDatabaseId,
+    defaultUrl,
+  } = {},
+) {
   const options = {
     inputPath: join(projectRoot, 'src', 'data', 'sites.json'),
     persistTo: undefined,
@@ -231,24 +230,58 @@ export function parseCatalogArgs(argv, {
   }
 
   parseFlagArgs(argv, {
-    '--help': { takesValue: false, apply: () => { options.help = true } },
-    '-h': { takesValue: false, apply: () => { options.help = true } },
-    '--input': { takesValue: true, apply: (value) => { options.inputPath = resolve(process.cwd(), value) } },
+    '--help': {
+      takesValue: false,
+      apply: () => {
+        options.help = true
+      },
+    },
+    '-h': {
+      takesValue: false,
+      apply: () => {
+        options.help = true
+      },
+    },
+    '--input': {
+      takesValue: true,
+      apply: (value) => {
+        options.inputPath = resolve(process.cwd(), value)
+      },
+    },
     ...(allowPersistTo
-      ? { '--persist-to': { takesValue: true, apply: (value) => { options.persistTo = resolve(process.cwd(), value) } } }
+      ? {
+          '--persist-to': {
+            takesValue: true,
+            apply: (value) => {
+              options.persistTo = resolve(process.cwd(), value)
+            },
+          },
+        }
       : {}),
     ...(allowDatabaseId
-      ? { '--database-id': { takesValue: true, apply: (value) => { options.databaseId = value } } }
+      ? {
+          '--database-id': {
+            takesValue: true,
+            apply: (value) => {
+              options.databaseId = value
+            },
+          },
+        }
       : {}),
     ...(allowUrl
-      ? { '--url': { takesValue: true, apply: (value) => { options.url = value } } }
+      ? {
+          '--url': {
+            takesValue: true,
+            apply: (value) => {
+              options.url = value
+            },
+          },
+        }
       : {}),
   })
 
   if (!options.help && allowDatabaseId && (!options.databaseId || !options.databaseId.trim())) {
-    throw new Error(
-      'missing remote D1 database ID: pass --database-id or set SPARKDOT_D1_DATABASE_ID',
-    )
+    throw new Error('missing remote D1 database ID: pass --database-id or set SPARKDOT_D1_DATABASE_ID')
   }
 
   if (options.databaseId !== undefined) options.databaseId = options.databaseId?.trim()
@@ -259,12 +292,7 @@ export function parseCatalogArgs(argv, {
 function resolveCfBin(projectRoot) {
   const configured = process.env.SPARKDOT_CF_BIN
   if (configured) return resolve(configured)
-  return join(
-    projectRoot,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? 'cf.cmd' : 'cf',
-  )
+  return join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
 }
 
 export function createCfRunner(projectRoot) {
@@ -367,9 +395,7 @@ export function verifyStoredSites(catalog, storedRows, targetLabel) {
       differences.push(`Site ${site.id}: missing from ${targetLabel}`)
       continue
     }
-    const mismatchedFields = siteFields
-      .filter((field) => !siteFieldMatches(site, field, row))
-      .map((field) => field.key)
+    const mismatchedFields = siteFields.filter((field) => !siteFieldMatches(site, field, row)).map((field) => field.key)
     if (mismatchedFields.length > 0) {
       differences.push(`Site ${site.id}: mismatched field(s) ${mismatchedFields.join(', ')}`)
     }
@@ -381,26 +407,16 @@ export function verifyStoredSites(catalog, storedRows, targetLabel) {
 }
 
 export function readStoredSites(target) {
-  const [result] = target.executeSql(
-    `SELECT ${SITE_COLUMNS.join(', ')} FROM sites ORDER BY id`,
-  )
+  const [result] = target.executeSql(`SELECT ${SITE_COLUMNS.join(', ')} FROM sites ORDER BY id`)
   return rowsToObjects(result)
 }
 
-export function prepareCatalogCommand({
-  projectRoot,
-  argv = process.argv.slice(2),
-  usage,
-  errorPrefix,
-  parseOptions,
-}) {
+export function prepareCatalogCommand({ projectRoot, argv = process.argv.slice(2), usage, errorPrefix, parseOptions }) {
   let options
   try {
     options = parseOptions(argv)
   } catch (error) {
-    console.error(
-      `${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 2
     return undefined
   }
@@ -414,9 +430,7 @@ export function prepareCatalogCommand({
   try {
     catalog = loadCatalog(options.inputPath, projectRoot)
   } catch (error) {
-    console.error(
-      `${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`${errorPrefix} aborted: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1
     return undefined
   }
@@ -444,9 +458,7 @@ export function runCatalogImportCli({
 
   try {
     const target = createTarget(options)
-    console.log(
-      `Validated ${catalog.length} Sites from ${formatPath(projectRoot, options.inputPath)}.`,
-    )
+    console.log(`Validated ${catalog.length} Sites from ${formatPath(projectRoot, options.inputPath)}.`)
     target.applyMigrations()
     console.log(`Applied D1 migrations to ${target.label}.`)
     target.executeSql(buildImportSql(catalog))
@@ -457,9 +469,7 @@ export function runCatalogImportCli({
       `Imported ${catalog.length} Sites into ${target.label} and verified ${storedRows.length} rows with unique Site URLs.`,
     )
   } catch (error) {
-    console.error(
-      `${errorPrefix} failed: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`${errorPrefix} failed: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1
   }
 }

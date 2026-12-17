@@ -3,8 +3,12 @@ import { Link } from '@tanstack/react-router'
 export function BrandLockup({ footer = false }: { footer?: boolean }) {
   return (
     <Link className={footer ? 'brand footer-brand' : 'brand'} to="/" aria-label={footer ? undefined : 'SparkDot 首页'}>
-      <span className="brand-mark" aria-hidden="true"><SparkIcon /></span>
-      <span className="brand-name">Spark<span>Dot</span></span>
+      <span className="brand-mark" aria-hidden="true">
+        <SparkIcon />
+      </span>
+      <span className="brand-name">
+        Spark<span>Dot</span>
+      </span>
     </Link>
   )
 }

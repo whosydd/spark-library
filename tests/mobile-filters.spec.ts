@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { expectNoHorizontalOverflow } from './helpers/mobile-layout'
 
-test('shows mobile categories in one scrollable row and applies tags from a bottom sheet', async ({ browser, baseURL }) => {
+test('shows mobile categories in one scrollable row and applies tags from a bottom sheet', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },
@@ -115,7 +118,10 @@ test('keeps mobile category choices available while browsing deep in the catalog
   await context.close()
 })
 
-test('keeps mobile filters reachable and preserves catalog behavior at phone, tablet, and desktop widths', async ({ browser, baseURL }) => {
+test('keeps mobile filters reachable and preserves catalog behavior at phone, tablet, and desktop widths', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },

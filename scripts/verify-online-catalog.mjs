@@ -35,24 +35,21 @@ function parseArgs(argv) {
 }
 
 function decodeHtmlAttribute(value) {
-  return value.replace(
-    /&(#x[0-9a-f]+|#[0-9]+|amp|quot|apos|lt|gt);/gi,
-    (entity, code) => {
-      const lowerCode = code.toLowerCase()
-      if (lowerCode === 'amp') return '&'
-      if (lowerCode === 'quot') return '"'
-      if (lowerCode === 'apos') return "'"
-      if (lowerCode === 'lt') return '<'
-      if (lowerCode === 'gt') return '>'
-      if (lowerCode.startsWith('#x')) {
-        return String.fromCodePoint(Number.parseInt(lowerCode.slice(2), 16))
-      }
-      if (lowerCode.startsWith('#')) {
-        return String.fromCodePoint(Number.parseInt(lowerCode.slice(1), 10))
-      }
-      return entity
-    },
-  )
+  return value.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|quot|apos|lt|gt);/gi, (entity, code) => {
+    const lowerCode = code.toLowerCase()
+    if (lowerCode === 'amp') return '&'
+    if (lowerCode === 'quot') return '"'
+    if (lowerCode === 'apos') return "'"
+    if (lowerCode === 'lt') return '<'
+    if (lowerCode === 'gt') return '>'
+    if (lowerCode.startsWith('#x')) {
+      return String.fromCodePoint(Number.parseInt(lowerCode.slice(2), 16))
+    }
+    if (lowerCode.startsWith('#')) {
+      return String.fromCodePoint(Number.parseInt(lowerCode.slice(1), 10))
+    }
+    return entity
+  })
 }
 
 function extractSiteCardUrls(html) {
@@ -68,9 +65,7 @@ function extractSiteCardUrls(html) {
 function verifyHomepage(catalog, html, url) {
   const siteUrls = extractSiteCardUrls(html)
   if (siteUrls.length !== catalog.length) {
-    throw new Error(
-      `Online homepage ${url} rendered ${siteUrls.length} Site cards; expected ${catalog.length}`,
-    )
+    throw new Error(`Online homepage ${url} rendered ${siteUrls.length} Site cards; expected ${catalog.length}`)
   }
 
   const seen = new Set()
@@ -80,9 +75,7 @@ function verifyHomepage(catalog, html, url) {
     seen.add(siteUrl)
   }
   if (duplicates.size > 0) {
-    throw new Error(
-      `Online homepage ${url} contains duplicate Site URLs: ${[...duplicates].join(', ')}`,
-    )
+    throw new Error(`Online homepage ${url} contains duplicate Site URLs: ${[...duplicates].join(', ')}`)
   }
 
   const expectedUrls = new Set(catalog.map((site) => site.url))
@@ -94,9 +87,7 @@ function verifyHomepage(catalog, html, url) {
     if (unexpectedUrls.length > 0) {
       details.push(`unexpected Site URLs: ${unexpectedUrls.join(', ')}`)
     }
-    throw new Error(
-      `Online homepage ${url} does not match the Catalog seed: ${details.join('; ')}`,
-    )
+    throw new Error(`Online homepage ${url} does not match the Catalog seed: ${details.join('; ')}`)
   }
 
   return siteUrls.length
@@ -132,15 +123,11 @@ async function main() {
       `Verified ${target.label}: ${storedRows.length} Sites match the Catalog seed with unique normalized Site URLs.`,
     )
   } catch (error) {
-    console.error(
-      `Online Catalog verification failed: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`Online Catalog verification failed: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1
   }
 }
 
-const isEntrypoint =
-  process.argv[1] !== undefined &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+const isEntrypoint = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 
 if (isEntrypoint) await main()

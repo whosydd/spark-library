@@ -23,9 +23,7 @@ type ExpectedSite = {
 }
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
-const sites = JSON.parse(
-  readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8'),
-) as ExpectedSite[]
+const sites = JSON.parse(readFileSync(join(projectRoot, 'src', 'data', 'sites.json'), 'utf8')) as ExpectedSite[]
 const initScript = join(projectRoot, 'scripts', 'init-local-d1.mjs')
 const sharedD1Script = join(projectRoot, 'scripts', 'd1-catalog.mjs')
 const remoteImportScript = join(projectRoot, 'scripts', 'import-remote-d1.mjs')
@@ -44,7 +42,10 @@ const {
   sqlLiteral: (value: unknown) => string
 }
 const { executeSql } = (await import(pathToFileURL(initScript).href)) as {
-  executeSql: (sql: string, persistTo?: string) => Array<{
+  executeSql: (
+    sql: string,
+    persistTo?: string,
+  ) => Array<{
     success: boolean
     results: { columns: string[]; rows: unknown[][] }
   }>
@@ -95,22 +96,20 @@ function runRemoteImport(args: string[], env: NodeJS.ProcessEnv = process.env) {
 }
 
 function runNodeAsync(script: string, args: string[], env: NodeJS.ProcessEnv) {
-  return new Promise<{ stdout: string; stderr: string; status: number | null }>(
-    (resolve, reject) => {
-      execFile(
-        process.execPath,
-        [script, ...args],
-        { cwd: projectRoot, encoding: 'utf8', env },
-        (error, stdout, stderr) => {
-          if (error && typeof error.code !== 'number') {
-            reject(error)
-            return
-          }
-          resolve({ stdout, stderr, status: error ? Number(error.code) : 0 })
-        },
-      )
-    },
-  )
+  return new Promise<{ stdout: string; stderr: string; status: number | null }>((resolve, reject) => {
+    execFile(
+      process.execPath,
+      [script, ...args],
+      { cwd: projectRoot, encoding: 'utf8', env },
+      (error, stdout, stderr) => {
+        if (error && typeof error.code !== 'number') {
+          reject(error)
+          return
+        }
+        resolve({ stdout, stderr, status: error ? Number(error.code) : 0 })
+      },
+    )
+  })
 }
 
 function createFakeCf() {
@@ -211,10 +210,7 @@ test('remote import validates the Catalog before applying migrations or writing 
   const inputPath = writeFixture(broken)
   const fakeCf = createFakeCf()
 
-  const result = runRemoteImport(
-    ['--database-id', 'test-database-id', '--input', inputPath],
-    fakeCfEnv(fakeCf),
-  )
+  const result = runRemoteImport(['--database-id', 'test-database-id', '--input', inputPath], fakeCfEnv(fakeCf))
 
   expect(result.status).not.toBe(0)
   expect(result.stderr).toContain(String(broken[0].id))
@@ -286,10 +282,7 @@ test('verifies the online homepage and D1 Catalog against the seed', async () =>
   const catalog = cloneSites()
   catalog[0].url = "https://example.test/a'b?x=1&y=2"
   const inputPath = writeFixture(catalog)
-  const importResult = runRemoteImport(
-    ['--database-id', 'test-database-id', '--input', inputPath],
-    env,
-  )
+  const importResult = runRemoteImport(['--database-id', 'test-database-id', '--input', inputPath], env)
   expect(importResult.status, importResult.stderr).toBe(0)
 
   const html = `<!DOCTYPE html><html><body>${catalog
@@ -311,14 +304,7 @@ test('verifies the online homepage and D1 Catalog against the seed', async () =>
     if (!address || typeof address === 'string') throw new Error('missing HTTP server address')
     const result = await runNodeAsync(
       smokeScript,
-      [
-        '--url',
-        `http://127.0.0.1:${address.port}/`,
-        '--database-id',
-        'test-database-id',
-        '--input',
-        inputPath,
-      ],
+      ['--url', `http://127.0.0.1:${address.port}/`, '--database-id', 'test-database-id', '--input', inputPath],
       env,
     )
 
@@ -397,10 +383,9 @@ test('serves the Catalog and search results from the isolated local D1', async (
   if (!target) throw new Error('RealFaviconGenerator is missing from the catalog fixture')
   const categoryCount = new Set(sites.map((site) => site.category)).size
   const targetCategoryCount = sites.filter((site) => site.category === target.category).length
-  const targetTagCounts = target.tags.map((tag) => [
-    tag,
-    sites.filter((site) => site.tags.includes(tag)).length,
-  ] as const)
+  const targetTagCounts = target.tags.map(
+    (tag) => [tag, sites.filter((site) => site.tags.includes(tag)).length] as const,
+  )
 
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.getByRole('article')).toHaveCount(expectedSiteCount)
