@@ -727,7 +727,7 @@ input:focus-visible {
 }
 
 .search-wrap input::placeholder {
-  color: #4a4a4a;
+  color: var(--workspace-ink-soft);
   opacity: 1;
 }
 
@@ -758,7 +758,7 @@ input:focus-visible {
 }
 
 .search-hint {
-  color: #444;
+  color: var(--workspace-ink-soft);
 }
 
 .search-hint svg {

@@ -140,8 +140,8 @@
   place-items: center;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 50%;
-  color: #111;
-  background: #fff;
+  color: var(--color-figma-ink);
+  background: var(--color-figma-canvas);
   cursor: pointer;
   transition:
     background-color 140ms ease,
@@ -149,7 +149,7 @@
 }
 
 .featured-arrow-controls button:hover {
-  background: #fafaf9;
+  background: var(--color-figma-surface-soft);
   transform: translateY(-1px);
 }
 
