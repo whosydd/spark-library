@@ -182,10 +182,6 @@ input:focus-visible {
   background: #37a866;
 }
 
-.hero {
-  display: none;
-}
-
 .directory {
   min-height: calc(100vh - 56px);
   padding-top: 0;
@@ -220,7 +216,7 @@ input:focus-visible {
   color: #666;
 }
 
-.directory-heading h2 {
+.directory-heading h1 {
   margin: 0;
   color: #111;
   font-size: 21px;
@@ -314,7 +310,7 @@ input:focus-visible {
   letter-spacing: 0.04em;
 }
 
-.category-overview-heading h3 {
+.category-overview-heading h2 {
   margin: 4px 0 0;
   color: #1a1a1a;
   font-size: 13px;
@@ -731,7 +727,8 @@ input:focus-visible {
 }
 
 .search-wrap input::placeholder {
-  color: #666;
+  color: var(--workspace-ink-soft);
+  opacity: 1;
 }
 
 .search-wrap input::-webkit-search-cancel-button {
@@ -761,8 +758,12 @@ input:focus-visible {
 }
 
 .search-hint {
-  color: #666;
-  font-size: 15px;
+  color: var(--workspace-ink-soft);
+}
+
+.search-hint svg {
+  width: 13px;
+  height: 13px;
 }
 
 .results-toolbar {
@@ -2659,7 +2660,7 @@ input:focus-visible {
 .section-kicker {
   font-size: 10px;
 }
-.directory-heading h2 {
+.directory-heading h1 {
   font-size: 25px;
 }
 .workspace-summary {
@@ -2671,7 +2672,7 @@ input:focus-visible {
 .filter-label span {
   font-size: 9px;
 }
-.category-overview-heading h3 {
+.category-overview-heading h2 {
   font-size: 15px;
 }
 .category-map-name {

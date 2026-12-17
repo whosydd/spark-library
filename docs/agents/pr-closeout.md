@@ -28,7 +28,7 @@ Done when the PR state is `MERGED` and you know its merge commit.
 
 ## 3. Close the issues
 
-For dispatch-driven PRs, the `PR closeout` GitHub workflow runs `.github/scripts/closeout-issues.sh` automatically on merge; the local closeout script calls the same script idempotently to cover for workflow races or reruns. For manual closeout, post the pointer comment before closing and remove the queue labels afterwards:
+For fanout-driven PRs, the `PR closeout` GitHub workflow runs `.github/scripts/closeout-issues.sh` automatically on merge; the local closeout script calls the same script idempotently to cover for workflow races or reruns. For manual closeout, post the pointer comment before closing and remove the queue labels afterwards:
 
 ```sh
 gh issue comment <n> --body "Closed by #<pr>, which merged in <merge-commit>."
@@ -68,10 +68,10 @@ Re-check the PR's merge commit, each scope issue's state and remaining labels, t
 
 ## 7. Dispatch worktree and Rex tab cleanup
 
-When the merged PR came from the local `dispatch` skill, the ticket's state directory `/tmp/dispatch-<repo>-<ticket>/meta.env` records `branch`, `worktree`, `window_id`, `main_window_id`, and `state_dir`. Run the idempotent local closeout instead of deleting branches/tabs by hand:
+When the merged PR came from the local `/fanout` extension, the ticket's state directory `/tmp/fanout-<repo>-<ticket>/meta.env` records `branch`, `worktree`, `window_id`, `main_window_id`, and `state_dir`. Run the idempotent local closeout instead of deleting branches/tabs by hand:
 
 ```sh
-bash .pi/skills/dispatch/scripts/pr-closeout.sh --repo <owner/repo> --pr <n> --state-dir <state_dir>
+bash .pi/extensions/pi-fanout/scripts/pr-closeout.sh --repo <owner/repo> --pr <n> --state-dir <state_dir>
 ```
 
 It verifies the PR is merged, runs the shared issue closeout, syncs `main` when the main repository has no tracked changes, removes only the known local-only helper configs (`playwright.local.config.ts`, `playwright.review.config.ts`) before removing a clean worktree, refuses to touch dirty worktrees, closes the ticket's Rex window (never `main_window_id`), deletes the merged local branch with `-D` only after the worktree is gone, deletes a leftover remote head branch if present, and writes `closeout.txt` with `blockers=` when it could not finish. Report blockers instead of forcing cleanup.

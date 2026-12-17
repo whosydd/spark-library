@@ -1,0 +1,13 @@
+{
+  "review": {
+    "engine": "pi",
+    "models": {
+      "standards": "opencode-go/muse-ember-1.1",
+      "spec": "opencode-go/muse-ember-1.1"
+    },
+    "thinking": {
+      "standards": "max",
+      "spec": "max"
+    }
+  }
+}

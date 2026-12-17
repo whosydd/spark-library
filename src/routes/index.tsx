@@ -285,59 +285,6 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
         {!hasFilters && (
           <FeaturedCarousel onPreview={setPreviewSite} categories={categories} featuredSites={featuredSites} />
         )}
-        <section className="hero page-width" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="eyebrow-line" />
-              THE CREATIVE RESOURCE INDEX
-            </p>
-            <h1 id="hero-title">
-              让好灵感，
-              <br />
-              都有迹可循<span className="hero-period">.</span>
-            </h1>
-            <p className="hero-description">
-              从 UI 组件到视觉灵感，把值得收藏的设计资源
-              <br className="desktop-break" />
-              整理在一起，下一次需要时，一搜就找到。
-            </p>
-            {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: existing ARIA label is part of the workspace markup */}
-            <div className="hero-stats" aria-label={`收录 ${sites.length} 个站点，${categories.length} 个分类`}>
-              <span>
-                <strong>{sites.length}</strong> 个精选站点
-              </span>
-              <span className="stat-divider" />
-              <span>
-                <strong>{categories.length}</strong> 个主题分类
-              </span>
-            </div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="art-grid" />
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="art-spark spark-one">✳</div>
-            <div className="art-spark spark-two">✦</div>
-            <div className="art-card art-card-back">
-              <span>COLLECT</span>
-              <b>01—11</b>
-            </div>
-            <div className="art-card art-card-front">
-              <div className="art-card-top">
-                <span className="art-mini-mark">
-                  <SparkIcon />
-                </span>
-                <span>SPARK INDEX</span>
-              </div>
-              <div className="art-number">{String(sites.length).padStart(3, '0')}</div>
-              <div className="art-card-bottom">
-                <span>CURATED FOR CREATORS</span>
-                <span className="art-arrow">↗</span>
-              </div>
-            </div>
-            <div className="art-label">GOOD THINGS, FOUND.</div>
-          </div>
-        </section>
 
         <section className="directory" id="directory" aria-labelledby="directory-title">
           <div className="directory-heading page-width">
@@ -345,9 +292,9 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
               <p className="section-kicker">
                 SPARKDOT <span>/ WORKSPACE</span>
               </p>
-              <h2 id="directory-title">
+              <h1 id="directory-title">
                 资源库<span className="heading-dot">.</span>
-              </h2>
+              </h1>
             </div>
             <div className="workspace-summary">
               <span className="workspace-status">
@@ -367,7 +314,7 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
                     <p className="filter-label">
                       资源地图 <span>/ CATEGORIES</span>
                     </p>
-                    <h3 id="category-overview-title">按用途浏览</h3>
+                    <h2 id="category-overview-title">按用途浏览</h2>
                   </div>
                   <span className="sidebar-count">{categories.length}</span>
                 </div>
@@ -501,7 +448,7 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
                     </button>
                   )}
                   <span className="search-hint" aria-hidden="true">
-                    ⌕
+                    <SearchIcon />
                   </span>
                 </div>
               </div>
@@ -639,7 +586,7 @@ function FeaturedCarousel({
       </div>
 
       {/* biome-ignore lint/a11y/useSemanticElements: carousel slide group role is part of the tested carousel contract */}
-      <article
+      <div
         key={activeResource.site.id}
         className="featured-slide"
         role="group"
@@ -661,16 +608,16 @@ function FeaturedCarousel({
             预览原站 <ArrowUpRightIcon />
           </button>
         </div>
-      </article>
+      </div>
 
       <div className="featured-carousel-controls">
-        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: existing label is intentionally on the control group container */}
-        <div className="featured-arrow-controls" aria-label="轮播导航">
+        {/* biome-ignore lint/a11y/useSemanticElements: existing group role keeps the carousel navigation semantics */}
+        <div className="featured-arrow-controls" role="group" aria-label="轮播导航">
           <button type="button" aria-label="上一个精选资源" onClick={() => showResource(activeIndex - 1)}>
-            <span aria-hidden="true">←</span>
+            <ArrowLeftIcon />
           </button>
           <button type="button" aria-label="下一个精选资源" onClick={() => showResource(activeIndex + 1)}>
-            <span aria-hidden="true">→</span>
+            <ArrowRightIcon />
           </button>
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: existing group role keeps the carousel pagination semantics */}
@@ -1278,6 +1225,34 @@ function SearchIcon() {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7" />
       <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ArrowLeftIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M12.5 8h-9m0 0L7 4.5M3.5 8 7 11.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

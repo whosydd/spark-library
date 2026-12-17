@@ -140,18 +140,22 @@
   place-items: center;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.78);
+  color: var(--color-figma-ink);
+  background: var(--color-figma-canvas);
   cursor: pointer;
-  font-size: 19px;
-  line-height: 1;
   transition:
     background-color 140ms ease,
     transform 140ms ease;
 }
 
 .featured-arrow-controls button:hover {
-  background: #fff;
+  background: var(--color-figma-surface-soft);
   transform: translateY(-1px);
+}
+
+.featured-arrow-controls button svg {
+  width: 18px;
+  height: 18px;
 }
 
 .featured-pagination button {

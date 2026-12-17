@@ -1,10 +1,10 @@
 #!/bin/bash
-# Per-ticket controller for the dispatch skill.
+# Per-ticket controller for the pi-fanout extension.
 # Runs inside the ticket's bottom control pane (macOS bash 3.2 compatible).
 #
 # Responsibilities:
 #   1. Wait for the first implementation commit on the ticket branch.
-#   2. Spawn a fresh Claude Code review pane in the same tab for each round.
+#   2. Spawn a fresh review pane (pi or Claude Code) in the same tab for each round.
 #   3. Wait for the report file, parse its final FINDINGS line.
 #   4. Relay findings to the implementation pane for fixes, then re-review.
 #   5. Write final.txt + done marker and print the final conclusion.
@@ -15,8 +15,10 @@ usage() {
   cat <<'EOF'
 Usage: ticket-control.sh --ticket N --worktree PATH --branch BRANCH \
   --impl-block BLOCK --impl-port PORT --review-port PORT --state-dir DIR \
-  [--notify-block BLOCK] [-r N | --max-rounds N] [--review-timeout SEC] \
-  [--fix-timeout SEC] [--first-commit-timeout SEC]
+  [--notify-block BLOCK] [-r N | --max-rounds N] \
+  [--review-engine pi|claude] [--standards-model MODEL] [--spec-model MODEL] \
+  [--standards-thinking LEVEL] [--spec-thinking LEVEL] \
+  [--review-timeout SEC] [--fix-timeout SEC] [--first-commit-timeout SEC]
 EOF
 }
 
@@ -36,6 +38,14 @@ COMMIT_POLL=${COMMIT_POLL:-15}
 REPORT_POLL=${REPORT_POLL:-5}
 FIX_POLL=${FIX_POLL:-5}
 REVIEW_BLOCK=""
+REVIEW_BLOCK_STANDARDS=""
+REVIEW_BLOCK_SPEC=""
+SPLIT_BLOCK=""
+REVIEW_ENGINE=${REVIEW_ENGINE:-pi}
+STANDARDS_MODEL=${STANDARDS_MODEL:-opencode-go/muse-ember-1.1}
+SPEC_MODEL=${SPEC_MODEL:-opencode-go/kimi-k3.1-pro}
+STANDARDS_THINKING=${STANDARDS_THINKING:-high}
+SPEC_THINKING=${SPEC_THINKING:-high}
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -63,6 +73,21 @@ while [ $# -gt 0 ]; do
     --notify-block)
       [ $# -ge 2 ] || { printf 'missing value for --notify-block\n' >&2; exit 2; }
       NOTIFY_BLOCK="$2"; shift 2 ;;
+    --review-engine)
+      [ $# -ge 2 ] || { printf 'missing value for --review-engine\n' >&2; exit 2; }
+      REVIEW_ENGINE="$2"; shift 2 ;;
+    --standards-model)
+      [ $# -ge 2 ] || { printf 'missing value for --standards-model\n' >&2; exit 2; }
+      STANDARDS_MODEL="$2"; shift 2 ;;
+    --spec-model)
+      [ $# -ge 2 ] || { printf 'missing value for --spec-model\n' >&2; exit 2; }
+      SPEC_MODEL="$2"; shift 2 ;;
+    --standards-thinking)
+      [ $# -ge 2 ] || { printf 'missing value for --standards-thinking\n' >&2; exit 2; }
+      STANDARDS_THINKING="$2"; shift 2 ;;
+    --spec-thinking)
+      [ $# -ge 2 ] || { printf 'missing value for --spec-thinking\n' >&2; exit 2; }
+      SPEC_THINKING="$2"; shift 2 ;;
     -r|--max-rounds)
       [ $# -ge 2 ] || { printf 'missing value for %s\n' "$1" >&2; exit 2; }
       MAX_ROUNDS="$2"; shift 2 ;;
@@ -103,12 +128,30 @@ if [ "$MAX_ROUNDS" -gt 20 ]; then
   printf 'warning: review rounds %s exceed 20\n' "$MAX_ROUNDS" >&2
 fi
 
-for cmd in rex jq git claude; do
+case "$REVIEW_ENGINE" in
+  pi|claude) ;;
+  *)
+    printf 'invalid --review-engine value: %s (expected pi or claude)\n' "$REVIEW_ENGINE" >&2
+    exit 2 ;;
+esac
+
+for cmd in rex jq git; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     printf 'required command not found: %s\n' "$cmd" >&2
     exit 2
   fi
 done
+if [ "$REVIEW_ENGINE" = "claude" ]; then
+  if ! command -v claude >/dev/null 2>&1; then
+    printf 'required command not found: claude\n' >&2
+    exit 2
+  fi
+else
+  if ! command -v pi >/dev/null 2>&1; then
+    printf 'required command not found: pi\n' >&2
+    exit 2
+  fi
+fi
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 SKILL_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
@@ -157,15 +200,47 @@ wait_first_commit() {
 render_review_prompt() {
   local round="$1"
   local report="${STATE_DIR}/review-r${round}.md"
+  rm -f "$report"
+  if [ "$REVIEW_ENGINE" = "pi" ]; then
+    local axis template out axis_report
+    for axis in standards spec; do
+      axis_report="${STATE_DIR}/review-r${round}.${axis}.md"
+      out="${STATE_DIR}/review-r${round}.${axis}.prompt"
+      rm -f "$axis_report" "$out"
+      template="${PROMPTS_DIR}/review-${axis}.md"
+      if [ ! -f "$template" ]; then
+        log "找不到评审 prompt 模板：${template}"
+        return 1
+      fi
+      sed \
+        -e "s|{{TICKET}}|${TICKET}|g" \
+        -e "s|{{WORKTREE}}|${WORKTREE}|g" \
+        -e "s|{{BRANCH}}|${BRANCH}|g" \
+        -e "s|{{REPORT_PATH}}|${axis_report}|g" \
+        -e "s|{{REVIEW_PORT}}|${REVIEW_PORT}|g" \
+        "$template" > "$out"
+      if [ "$round" -gt 1 ]; then
+        local prev_round=$(( round - 1 ))
+        local prev_axis="${STATE_DIR}/review-r${prev_round}.${axis}.md"
+        printf '\n## 复查要求（第 %s 轮）\n\n上一轮本轴报告：`%s`\n\n先读取上一轮本轴报告，逐条确认上一轮每条发现是否已修复，并给出证据（文件/hunk/commit/diff）；未修复的继续列出。然后对当前 `git diff main...HEAD` 完整重做本轴评审。`FINDINGS:` 统计本轴当前仍未解决的问题总数（含上一轮未解决项）。\n' "$round" "$prev_axis" >> "$out"
+      fi
+    done
+    return 0
+  fi
   local prompt="${STATE_DIR}/review-r${round}.prompt"
-  rm -f "$report" "$prompt"
+  rm -f "$prompt"
+  local template="${PROMPTS_DIR}/review-claude.md"
+  if [ ! -f "$template" ]; then
+    log "找不到评审 prompt 模板：${template}"
+    return 1
+  fi
   sed \
     -e "s|{{TICKET}}|${TICKET}|g" \
     -e "s|{{WORKTREE}}|${WORKTREE}|g" \
     -e "s|{{BRANCH}}|${BRANCH}|g" \
     -e "s|{{REPORT_PATH}}|${report}|g" \
     -e "s|{{REVIEW_PORT}}|${REVIEW_PORT}|g" \
-    "${PROMPTS_DIR}/review.md" > "$prompt"
+    "$template" > "$prompt"
   if [ "$round" -gt 1 ]; then
     local prev_round=$(( round - 1 ))
     local prev_report="${STATE_DIR}/review-r${prev_round}.md"
@@ -174,44 +249,116 @@ render_review_prompt() {
   return 0
 }
 
-start_review_pane() {
-  local prompt="$1"
-  local round="$2"
-  if [ -n "${REVIEW_BLOCK:-}" ]; then
-    rex block close "$REVIEW_BLOCK" >/dev/null 2>&1 || true
-    log "已关闭上一轮评审 pane（${REVIEW_BLOCK}）。"
-    REVIEW_BLOCK=""
-  fi
-  local label="review-${TICKET}-r${round}"
-  local sh_cmd
-  sh_cmd="exec claude --dangerously-skip-permissions \"\$(cat '${prompt}')\""
+close_review_panes() {
+  local blk
+  for blk in "$REVIEW_BLOCK" "$REVIEW_BLOCK_STANDARDS" "$REVIEW_BLOCK_SPEC"; do
+    if [ -n "$blk" ]; then
+      rex block close "$blk" >/dev/null 2>&1 || true
+      log "已关闭上一轮评审 pane（${blk}）。"
+    fi
+  done
+  REVIEW_BLOCK=""
+  REVIEW_BLOCK_STANDARDS=""
+  REVIEW_BLOCK_SPEC=""
+}
+
+split_review_pane() { # $1 anchor block, $2 direction, $3 ratio, $4 label, $5 sh_cmd; sets SPLIT_BLOCK
   local created
-  if ! created=$(rex split -b "$IMPL_BLOCK" --split=right --ratio=45 --label "$label" --keep-open --focus=false -c "$WORKTREE" --json -- sh -c "$sh_cmd" 2>&1); then
-    log "启动评审 pane 失败：${created}"
+  if ! created=$(rex split -b "$1" --split="$2" --ratio="$3" --label "$4" --keep-open --focus=false -c "$WORKTREE" --json -- sh -c "$5" 2>&1); then
+    log "启动评审 pane 失败（label=${4}）：${created}"
     return 1
   fi
-  REVIEW_BLOCK=$(printf '%s' "$created" | jq -er '.block_ids[0]' 2>/dev/null) || {
+  SPLIT_BLOCK=$(printf '%s' "$created" | jq -er '.block_ids[0]' 2>/dev/null) || {
     log "无法解析评审 pane ID：${created}"
-    REVIEW_BLOCK=""
     return 1
   }
-  log "已启动第 ${round} 轮评审 pane（${REVIEW_BLOCK}，label ${label}）。"
   return 0
 }
 
+start_review_panes() {
+  local round="$1"
+  close_review_panes
+  if [ "$REVIEW_ENGINE" = "claude" ]; then
+    local prompt="${STATE_DIR}/review-r${round}.prompt"
+    local label="review-${TICKET}-r${round}"
+    local sh_cmd="exec claude --dangerously-skip-permissions \"\$(cat '${prompt}')\""
+    split_review_pane "$IMPL_BLOCK" right 45 "$label" "$sh_cmd" || return 1
+    REVIEW_BLOCK="$SPLIT_BLOCK"
+    log "已启动第 ${round} 轮评审 pane（${REVIEW_BLOCK}，label ${label}）。"
+    return 0
+  fi
+  local standards_prompt="${STATE_DIR}/review-r${round}.standards.prompt"
+  local spec_prompt="${STATE_DIR}/review-r${round}.spec.prompt"
+  local label_standards="review-${TICKET}-r${round}-standards"
+  local label_spec="review-${TICKET}-r${round}-spec"
+  local sh_cmd_standards="exec pi --approve --model '${STANDARDS_MODEL}' --thinking '${STANDARDS_THINKING}' --name ${label_standards} \"\$(cat '${standards_prompt}')\""
+  local sh_cmd_spec="exec pi --approve --model '${SPEC_MODEL}' --thinking '${SPEC_THINKING}' --name ${label_spec} \"\$(cat '${spec_prompt}')\""
+  split_review_pane "$IMPL_BLOCK" right 45 "$label_standards" "$sh_cmd_standards" || return 1
+  REVIEW_BLOCK_STANDARDS="$SPLIT_BLOCK"
+  if ! split_review_pane "$REVIEW_BLOCK_STANDARDS" below 50 "$label_spec" "$sh_cmd_spec"; then
+    rex block close "$REVIEW_BLOCK_STANDARDS" >/dev/null 2>&1 || true
+    REVIEW_BLOCK_STANDARDS=""
+    return 1
+  fi
+  REVIEW_BLOCK_SPEC="$SPLIT_BLOCK"
+  log "已启动第 ${round} 轮评审 pane：standards=${REVIEW_BLOCK_STANDARDS}, spec=${REVIEW_BLOCK_SPEC}。"
+  return 0
+}
+
+file_size() {
+  local size
+  size=$(wc -c < "$1" 2>/dev/null | tr -d ' ')
+  case "$size" in ''|*[!0-9]*) size=0 ;; esac
+  printf '%s' "$size"
+}
+
 wait_review_report() {
-  local report="$1"
+  local round="$1"
   local timeout="$2"
   local started
   started=$(date +%s)
+  local last_log="$started"
+  local now
+  if [ "$REVIEW_ENGINE" = "pi" ]; then
+    local std="${STATE_DIR}/review-r${round}.standards.md"
+    local spec="${STATE_DIR}/review-r${round}.spec.md"
+    local std_last=-1 std_stable=0 std_done=0
+    local spec_last=-1 spec_stable=0 spec_done=0
+    while :; do
+      local size
+      if [ "$std_done" -eq 0 ] && [ -f "$std" ]; then
+        size=$(file_size "$std")
+        if [ "$size" -gt 0 ] && [ "$size" = "$std_last" ]; then std_stable=$(( std_stable + 1 )); else std_stable=0; fi
+        std_last="$size"
+        if [ "$size" -gt 0 ] && [ "$std_stable" -ge 2 ]; then std_done=1; fi
+      fi
+      if [ "$spec_done" -eq 0 ] && [ -f "$spec" ]; then
+        size=$(file_size "$spec")
+        if [ "$size" -gt 0 ] && [ "$size" = "$spec_last" ]; then spec_stable=$(( spec_stable + 1 )); else spec_stable=0; fi
+        spec_last="$size"
+        if [ "$size" -gt 0 ] && [ "$spec_stable" -ge 2 ]; then spec_done=1; fi
+      fi
+      if [ "$std_done" -eq 1 ] && [ "$spec_done" -eq 1 ]; then
+        return 0
+      fi
+      now=$(date +%s)
+      if [ $(( now - started )) -ge "$timeout" ]; then
+        return 2
+      fi
+      if [ $(( now - last_log )) -ge 300 ]; then
+        log "等待评审报告（standards=${std_done}, spec=${spec_done}）中（已等待 $(( (now - started) / 60 )) 分钟）..."
+        last_log="$now"
+      fi
+      sleep "$REPORT_POLL"
+    done
+  fi
+  local report="${STATE_DIR}/review-r${round}.md"
   local last_size="-1"
   local stable=0
-  local last_log="$started"
   while :; do
     if [ -f "$report" ]; then
       local size
-      size=$(wc -c < "$report" 2>/dev/null | tr -d ' ')
-      case "$size" in ''|*[!0-9]*) size=0 ;; esac
+      size=$(file_size "$report")
       if [ "$size" -gt 0 ] && [ "$size" = "$last_size" ]; then
         stable=$(( stable + 1 ))
       else
@@ -222,7 +369,6 @@ wait_review_report() {
         return 0
       fi
     fi
-    local now
     now=$(date +%s)
     if [ $(( now - started )) -ge "$timeout" ]; then
       return 2
@@ -233,6 +379,24 @@ wait_review_report() {
     fi
     sleep "$REPORT_POLL"
   done
+}
+
+compose_review_report() {
+  local round="$1"
+  local report="${STATE_DIR}/review-r${round}.md"
+  local standard_report="${STATE_DIR}/review-r${round}.standards.md"
+  local spec_report="${STATE_DIR}/review-r${round}.spec.md"
+  local f_std f_spec
+  f_std=$(parse_findings "$standard_report") || return 1
+  f_spec=$(parse_findings "$spec_report") || return 1
+  {
+    printf '## Standards\n\n'
+    tr -d '\r' < "$standard_report" | sed -E '/^[[:space:]]*FINDINGS:[[:space:]]*[0-9]+[[:space:]]*$/d'
+    printf '\n## Spec\n\n'
+    tr -d '\r' < "$spec_report" | sed -E '/^[[:space:]]*FINDINGS:[[:space:]]*[0-9]+[[:space:]]*$/d'
+    printf '\nFINDINGS: %d\n' $(( f_std + f_spec ))
+  } > "$report"
+  return 0
 }
 
 parse_findings() {
@@ -340,6 +504,8 @@ write_final() {
     printf 'impl_port=%s\n' "$IMPL_PORT"
     printf 'review_port=%s\n' "$REVIEW_PORT"
     printf 'review_block=%s\n' "${REVIEW_BLOCK:-}"
+    printf 'review_block_standards=%s\n' "${REVIEW_BLOCK_STANDARDS:-}"
+    printf 'review_block_spec=%s\n' "${REVIEW_BLOCK_SPEC:-}"
     if [ -f "${STATE_DIR}/meta.env" ]; then
       while IFS='=' read -r meta_key meta_value || [ -n "$meta_key" ]; do
         case "$meta_key" in
@@ -379,9 +545,9 @@ notify_main() {
   fi
   local msg
   if [ "$status" = "clean" ]; then
-    msg="[dispatch] ticket #${TICKET} 开发完成且评审通过（status=clean, rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请按 dispatch skill 验证并推送分支、创建 PR、开启 auto-merge，并在控制 pane 启动 PR watcher 后向用户汇报 PR；不要等待其他 ticket。"
+    msg="[fanout] ticket #${TICKET} 开发完成且评审通过（status=clean, rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请按 /fanout 流程验证并推送分支、创建 PR、开启 auto-merge，并在控制 pane 启动 PR watcher 后向用户汇报 PR；不要等待其他 ticket。"
   else
-    msg="[dispatch] ticket #${TICKET} 状态=${status}（rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请读取 final.txt 与报告并向用户报告问题；不要自行重开评审循环或清理 worktree。"
+    msg="[fanout] ticket #${TICKET} 状态=${status}（rounds=${rounds}, findings=${findings}）。分支=${BRANCH}，worktree=${WORKTREE}，报告=${report_text}，状态文件=${FINAL_FILE}，meta=${STATE_DIR}/meta.env。请读取 final.txt 与报告并向用户报告问题；不要自行重开评审循环或清理 worktree。"
   fi
   if rex send --submit -b "$NOTIFY_BLOCK" "$msg" >/dev/null 2>&1; then
     log "已向主会话（${NOTIFY_BLOCK}）报告 ticket #${TICKET} 状态=${status}。"
@@ -390,7 +556,7 @@ notify_main() {
   fi
 }
 
-log "ticket #${TICKET} 控制器启动：worktree=${WORKTREE} branch=${BRANCH} impl_block=${IMPL_BLOCK} impl_port=${IMPL_PORT} review_port=${REVIEW_PORT} state_dir=${STATE_DIR}"
+log "ticket #${TICKET} 控制器启动：worktree=${WORKTREE} branch=${BRANCH} impl_block=${IMPL_BLOCK} impl_port=${IMPL_PORT} review_port=${REVIEW_PORT} review_engine=${REVIEW_ENGINE} state_dir=${STATE_DIR}"
 
 if ! wait_first_commit; then
   write_final "timeout-waiting-implementation" "0" "unknown" ""
@@ -400,18 +566,27 @@ fi
 round=1
 last_report=""
 while [ "$round" -le "$MAX_ROUNDS" ]; do
-  render_review_prompt "$round"
+  if ! render_review_prompt "$round"; then
+    write_final "error-rendering-review-prompt" "$round" "unknown" "${last_report:-}"
+    exit 1
+  fi
   report="${STATE_DIR}/review-r${round}.md"
-  prompt="${STATE_DIR}/review-r${round}.prompt"
   log "--- 第 ${round}/${MAX_ROUNDS} 轮评审开始 ---"
-  if ! start_review_pane "$prompt" "$round"; then
+  if ! start_review_panes "$round"; then
     write_final "error-starting-review" "$round" "unknown" "${last_report:-}"
     exit 1
   fi
-  if ! wait_review_report "$report" "$REVIEW_TIMEOUT"; then
+  if ! wait_review_report "$round" "$REVIEW_TIMEOUT"; then
     log "第 ${round} 轮评审报告超时或缺失：${report}"
     write_final "timeout-waiting-review" "$round" "unknown" "$report"
     exit 1
+  fi
+  if [ "$REVIEW_ENGINE" = "pi" ]; then
+    if ! compose_review_report "$round"; then
+      log "第 ${round} 轮评审报告缺少 FINDINGS 行：${STATE_DIR}/review-r${round}.standards.md 或 .spec.md"
+      write_final "error-missing-findings" "$round" "unknown" "$report"
+      exit 1
+    fi
   fi
   findings=$(parse_findings "$report") || findings=""
   if [ -z "$findings" ]; then
