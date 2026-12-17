@@ -7,7 +7,7 @@ This repo's issue-to-merged-PR workflow spans the local `dispatch` skill and Git
 1. `/skill:dispatch <issue...>` creates one worktree and one Rex tab per ticket, runs the local implementer and multi-round Claude Code review loop, and reports terminal states to the main session via `[dispatch]` messages.
 2. When a dispatch reaches `status=clean`, the **main session** verifies the worktree, pushes the branch, opens the PR with `Closes #<issue>`, enables GitHub auto-merge (`--auto --squash`), starts `pr-watch.sh` in the same ticket's control pane, and reports the PR link.
 3. GitHub Actions runs on every same-repo PR:
-   - `CI` / `verify`: `npm ci`, `npx tsc --noEmit`, `npm run build`, full Playwright suite.
+   - `CI` / `verify`: `npm ci`, `npm run lint`, `npm run format:check`, `npm run build`, `npm run typecheck`, full Playwright suite.
    - `Claude PR review` / `claude-review`: final-state gate (see below).
 4. When required checks pass and no review thread is unresolved, GitHub auto-merges (squash). The repo's `delete_branch_on_merge` removes the remote head branch.
 5. The `PR closeout` workflow closes linked issues, leaves the merge-commit pointer comment, and removes work-queue labels.
@@ -23,7 +23,7 @@ This repo's issue-to-merged-PR workflow spans the local `dispatch` skill and Git
 
 | File | Purpose |
 | --- | --- |
-| `.github/workflows/ci.yml` | Required `verify` job: typecheck, Worker build, Playwright tests. |
+| `.github/workflows/ci.yml` | Required `verify` job: lint, format check, Worker build, typecheck, Playwright tests. |
 | `.github/workflows/claude-review.yml` | Required `claude-review` job: runs Claude Code CLI read-only, publishes a sticky PR comment. |
 | `.github/workflows/pr-closeout.yml` | On merged PR: runs `.github/scripts/closeout-issues.sh`. |
 | `.github/claude-review-prompt.md` | Differentiated final-state review prompt. |

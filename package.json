@@ -12,6 +12,10 @@
     "deploy": "cf deploy",
     "deploy:preview": "cf deploy --mode preview",
     "db:local:init": "node scripts/init-local-d1.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "test": "playwright test"
   },
   "dependencies": {
@@ -24,6 +28,7 @@
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@cloudflare/vite-plugin": "^2.0.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.10.2",
