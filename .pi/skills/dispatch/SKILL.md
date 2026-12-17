@@ -202,7 +202,7 @@ done
 
 ### 4.2 GitHub 侧自动化（由仓库工作流执行）
 
-- `verify`：`npm ci`、`npx tsc --noEmit`、`npm run build`、Playwright Chromium 全量测试；required check。
+- `verify`：`npm ci`、`npm run lint`、`npm run format:check`、`npm run build`、`npm run typecheck`、Playwright Chromium 全量测试；required check。
 - `claude-review`：**差异化最终门禁**，不是本地两轴评审的重复。使用 `.github/claude-review-prompt.md` 做单次只读“最终状态”检查（最终 diff 范围、残留文件/生成物、高风险集成改动、验证声明与测试匹配、明显阻塞缺陷）；同一模型也可以，但 prompt 与深度不同。Claude Code CLI 通过 `ANTHROPIC_API_KEY` Secret 和可选 `ANTHROPIC_BASE_URL`、`CLAUDE_REVIEW_MODEL`、`CLAUDE_REVIEW_EFFORT`（默认 `max`；变量或同名 Secret 均可）运行；只读工具 `Read/Grep/Glob`。工作流以 `stream-json` 实时把进度打印到 Actions step 日志（初始化、工具调用、每 10 秒心跳与生成字符数），并保存 `claude-stream.jsonl` 供下载；用户打开 PR 的 `claude-review` check 链接即可看到实时情况，不必让主会话轮询。报告以 sticky 评论 `<!-- dispatch-claude-review -->` 更新，`FINDINGS: 0` 才通过；有阻塞发现或运行失败则 job 失败，阻断自动合并。
 - 自动合并：main ruleset 需要 `verify` 与 `claude-review` 两个必需检查通过且无未解决线程；仓库开启 `allow_auto_merge`。GitHub 用 squash 合并，并在合并后自动删除远端分支。
 - `PR closeout`：`pull_request.closed` 且已合并时，幂等关闭 PR 关联 issue、留下合并 commit 指针评论并移除队列标签（`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`）。Secret/变量配置与本地初始化见 `docs/agents/ci.md`。
