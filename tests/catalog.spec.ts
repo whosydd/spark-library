@@ -136,6 +136,25 @@ test('opens resource links safely in a new tab', async ({ page }) => {
   await expect(excalidrawLink).toHaveAttribute('rel', /noreferrer/)
 })
 
+test('keeps the TSDO Site link and original-site preview on HTTPS', async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort())
+  const tsdoSite = sites.find((site) => site.name === 'TSDO')
+  if (!tsdoSite) throw new Error('TSDO is missing from the catalog fixture')
+  expect(tsdoSite.url).toBe('https://www.tsdo.jp')
+  expect(tsdoSite.domain).toBe('tsdo.jp')
+
+  const tsdo = page.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'TSDO', exact: true }),
+  })
+  await expect(tsdo.getByRole('link', { name: '打开 TSDO 网站' })).toHaveAttribute('href', 'https://www.tsdo.jp')
+
+  await tsdo.getByRole('button', { name: '点击查看 TSDO 原始网站预览' }).click()
+  const dialog = page.getByRole('dialog', { name: 'TSDO 原始网页预览' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', 'https://www.tsdo.jp')
+  await expect(dialog.getByRole('link', { name: '新标签打开' })).toHaveAttribute('href', 'https://www.tsdo.jp')
+})
+
 test('loads original-site screenshots lazily as cards approach the viewport', async ({ page }) => {
   await page.unroute('https://image.thum.io/**')
   let screenshotRequests = 0

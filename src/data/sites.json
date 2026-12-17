@@ -3127,10 +3127,10 @@
   {
     "id": "tsdo-a82a9fd896",
     "name": "TSDO",
-    "url": "http://www.tsdo.jp",
+    "url": "https://www.tsdo.jp",
     "domain": "tsdo.jp",
     "category": "灵感画廊与对标",
-    "description": "佐藤卓的设计公司官网与作品集（https 证书已过期，用 http 访问）",
+    "description": "佐藤卓的设计公司官网与作品集",
     "useCase": "看平面与包装的设计思路",
     "tags": [
       "设计灵感"
