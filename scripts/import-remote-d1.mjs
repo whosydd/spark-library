@@ -1,11 +1,7 @@
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import {
-  createRemoteD1Target,
-  parseCatalogArgs,
-  runCatalogImportCli,
-} from './d1-catalog.mjs'
+import { createRemoteD1Target, parseCatalogArgs, runCatalogImportCli } from './d1-catalog.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -39,8 +35,6 @@ function main() {
   })
 }
 
-const isEntrypoint =
-  process.argv[1] !== undefined &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+const isEntrypoint = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 
 if (isEntrypoint) main()

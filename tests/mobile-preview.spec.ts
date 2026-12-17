@@ -5,14 +5,18 @@ test.describe('mobile original-site preview', () => {
 
   test('fits each viewport and supports touch scrolling, new-tab access, and dismissal', async ({ page }) => {
     await page.route('https://**/*', (route) => route.abort())
-    await page.route('https://image.thum.io/**', (route) => route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
-    }))
-    await page.route('https://ui.shadcn.com/**', (route) => route.fulfill({
-      contentType: 'text/html',
-      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main style="height: 2400px">Scrollable original site preview</main>',
-    }))
+    await page.route('https://image.thum.io/**', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" />',
+      }),
+    )
+    await page.route('https://ui.shadcn.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main style="height: 2400px">Scrollable original site preview</main>',
+      }),
+    )
     await page.goto('/', { waitUntil: 'networkidle' })
 
     const trigger = page
@@ -62,11 +66,12 @@ test.describe('mobile original-site preview', () => {
       expect(linkBounds).not.toBeNull()
       expect(closeBounds).not.toBeNull()
       const textAndControlsOverlap = [titleBounds!, domainBounds!].some((textBounds) =>
-        [linkBounds!, closeBounds!].some((controlBounds) =>
-          textBounds.x < controlBounds.x + controlBounds.width &&
-          textBounds.x + textBounds.width > controlBounds.x &&
-          textBounds.y < controlBounds.y + controlBounds.height &&
-          textBounds.y + textBounds.height > controlBounds.y,
+        [linkBounds!, closeBounds!].some(
+          (controlBounds) =>
+            textBounds.x < controlBounds.x + controlBounds.width &&
+            textBounds.x + textBounds.width > controlBounds.x &&
+            textBounds.y < controlBounds.y + controlBounds.height &&
+            textBounds.y + textBounds.height > controlBounds.y,
         ),
       )
       expect(textAndControlsOverlap).toBe(false)
@@ -105,7 +110,9 @@ test.describe('mobile original-site preview', () => {
       touchPoints: [{ x: touchX, y: touchEndY, id: 1 }],
     })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect.poll(async () => previewFrame!.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBeGreaterThan(0)
+    await expect
+      .poll(async () => previewFrame!.evaluate(() => document.scrollingElement?.scrollTop ?? 0))
+      .toBeGreaterThan(0)
     await cdp.detach()
 
     const [popup] = await Promise.all([page.waitForEvent('popup'), newTabLink.tap()])

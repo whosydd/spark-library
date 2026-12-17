@@ -57,11 +57,15 @@ function RegisterPage() {
           onChange={setPassword}
           hint="密码至少需要 8 个字符。"
         />
-        <button className="auth-submit" type="submit" disabled={pending}>注册</button>
+        <button className="auth-submit" type="submit" disabled={pending}>
+          注册
+        </button>
       </form>
       <p className="auth-switch">
         已有账号？
-        <Link to="/login" search={search.redirect ? { redirect: search.redirect } : {}}>直接登录</Link>
+        <Link to="/login" search={search.redirect ? { redirect: search.redirect } : {}}>
+          直接登录
+        </Link>
       </p>
     </AuthPanel>
   )

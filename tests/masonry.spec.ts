@@ -23,9 +23,7 @@ test('shows varied resource cards without clipping their details or actions', as
       const cardBounds = article.getBoundingClientRect()
       const linkBounds = link?.getBoundingClientRect()
       const textFits = (text: HTMLElement | null) =>
-        text !== null &&
-        text.scrollHeight <= text.clientHeight + 1 &&
-        text.scrollWidth <= text.clientWidth + 1
+        text !== null && text.scrollHeight <= text.clientHeight + 1 && text.scrollWidth <= text.clientWidth + 1
       const orderedSections = [
         element<HTMLElement>('.card-topline'),
         element<HTMLElement>('.site-identity'),
@@ -51,8 +49,10 @@ test('shows varied resource cards without clipping their details or actions', as
             linkBounds.top >= cardBounds.top - 1 &&
             linkBounds.bottom <= cardBounds.bottom + 1,
         ),
-        sectionsDoNotOverlap: orderedSections.every((section, index) =>
-          index === 0 || section.getBoundingClientRect().top >= orderedSections[index - 1].getBoundingClientRect().bottom - 1,
+        sectionsDoNotOverlap: orderedSections.every(
+          (section, index) =>
+            index === 0 ||
+            section.getBoundingClientRect().top >= orderedSections[index - 1].getBoundingClientRect().bottom - 1,
         ),
         height: cardBounds.height,
         previewHeight: preview?.getBoundingClientRect().height ?? 0,
@@ -60,12 +60,25 @@ test('shows varied resource cards without clipping their details or actions', as
     }),
   )
 
-  expect(cardDetails.every((card) =>
-    card.name && card.domain && card.description && card.useCase && card.tags &&
-    card.hasPreview && card.hasVisitLink && card.textFits && card.linkFits && card.sectionsDoNotOverlap,
-  )).toBe(true)
+  expect(
+    cardDetails.every(
+      (card) =>
+        card.name &&
+        card.domain &&
+        card.description &&
+        card.useCase &&
+        card.tags &&
+        card.hasPreview &&
+        card.hasVisitLink &&
+        card.textFits &&
+        card.linkFits &&
+        card.sectionsDoNotOverlap,
+    ),
+  ).toBe(true)
   expect(cardDetails.some((card) => card.hasPaidMarker)).toBe(true)
-  expect(Math.max(...cardDetails.map((card) => card.height)) - Math.min(...cardDetails.map((card) => card.height))).toBeGreaterThan(100)
+  expect(
+    Math.max(...cardDetails.map((card) => card.height)) - Math.min(...cardDetails.map((card) => card.height)),
+  ).toBeGreaterThan(100)
   expect(new Set(cardDetails.map((card) => card.previewHeight)).size).toBeGreaterThan(1)
 })
 
@@ -125,11 +138,16 @@ test('preserves category, multi-tag, search, URL, and empty-state behavior', asy
 })
 
 test('uses three desktop columns, two tablet columns, and one mobile column without overflow', async ({ page }) => {
-  for (const [width, expectedColumns] of [[1440, 3], [1024, 2], [390, 1], [320, 1]]) {
+  for (const [width, expectedColumns] of [
+    [1440, 3],
+    [1024, 2],
+    [390, 1],
+    [320, 1],
+  ]) {
     await page.setViewportSize({ width, height: 900 })
-    const columnPositions = await page.getByRole('article').evaluateAll((articles) =>
-      articles.map((article) => Math.round(article.getBoundingClientRect().x)),
-    )
+    const columnPositions = await page
+      .getByRole('article')
+      .evaluateAll((articles) => articles.map((article) => Math.round(article.getBoundingClientRect().x)))
 
     expect(new Set(columnPositions).size).toBe(expectedColumns)
     await expectNoHorizontalOverflow(page, width)
@@ -148,14 +166,18 @@ test('uses three desktop columns, two tablet columns, and one mobile column with
           const visitLink = article.querySelector<HTMLAnchorElement>('.visit-link')
           const linkBounds = visitLink?.getBoundingClientRect()
 
-          return requiredText.every((element) =>
-            element.scrollHeight <= element.clientHeight + 1 && element.scrollWidth <= element.clientWidth + 1,
-          ) && Boolean(
-            linkBounds &&
-              linkBounds.left >= bounds.left - 1 &&
-              linkBounds.right <= bounds.right + 1 &&
-              linkBounds.top >= bounds.top - 1 &&
-              linkBounds.bottom <= bounds.bottom + 1,
+          return (
+            requiredText.every(
+              (element) =>
+                element.scrollHeight <= element.clientHeight + 1 && element.scrollWidth <= element.clientWidth + 1,
+            ) &&
+            Boolean(
+              linkBounds &&
+                linkBounds.left >= bounds.left - 1 &&
+                linkBounds.right <= bounds.right + 1 &&
+                linkBounds.top >= bounds.top - 1 &&
+                linkBounds.bottom <= bounds.bottom + 1,
+            )
           )
         }),
       )

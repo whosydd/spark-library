@@ -13,11 +13,11 @@ function initReviewer(email: string, password?: string) {
   const env = { ...process.env }
   if (password === undefined) delete env.SPARKDOT_REVIEWER_PASSWORD
   else env.SPARKDOT_REVIEWER_PASSWORD = password
-  return spawnSync(
-    process.execPath,
-    [reviewerInitScript, '--email', email, '--persist-to', stateDirectory],
-    { cwd: projectRoot, encoding: 'utf8', env },
-  )
+  return spawnSync(process.execPath, [reviewerInitScript, '--email', email, '--persist-to', stateDirectory], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+    env,
+  })
 }
 
 async function clearAccounts(): Promise<void> {
@@ -51,8 +51,15 @@ test('keeps the public Catalog explore link visible in the mobile header', async
     const bannerBounds = await banner.boundingBox()
     expect(bannerBounds).not.toBeNull()
     expect(positions).toHaveLength(3)
-    expect(positions.every((position) => position.left >= bannerBounds!.x - 1 && position.right <= bannerBounds!.x + bannerBounds!.width + 1)).toBe(true)
-    expect(positions.every((position, index) => index === 0 || position.left >= positions[index - 1].right - 1)).toBe(true)
+    expect(
+      positions.every(
+        (position) =>
+          position.left >= bannerBounds!.x - 1 && position.right <= bannerBounds!.x + bannerBounds!.width + 1,
+      ),
+    ).toBe(true)
+    expect(positions.every((position, index) => index === 0 || position.left >= positions[index - 1].right - 1)).toBe(
+      true,
+    )
   }
 })
 
@@ -68,7 +75,9 @@ test('visitor can browse the public Catalog without signing in', async ({ page }
   await expect(page.getByText('请先登录后访问审核队列。')).toBeVisible()
 })
 
-test('visitor opening submit is guided to register, stays signed in after reload, and can sign out', async ({ page }) => {
+test('visitor opening submit is guided to register, stays signed in after reload, and can sign out', async ({
+  page,
+}) => {
   await page.goto('/submit', { waitUntil: 'networkidle' })
 
   await expect(page).toHaveURL(/\/login\?redirect=%2Fsubmit$/)
@@ -142,24 +151,29 @@ test('gives clear feedback for invalid registration and login without exposing a
   await expect(loginError).not.toContainText('wrong-pass-123')
 })
 
-test('regular user cannot open or self-promote into the moderation queue, and a maintainer can promote them', async ({ page }) => {
+test('regular user cannot open or self-promote into the moderation queue, and a maintainer can promote them', async ({
+  page,
+}) => {
   const email = 'attacker@example.com'
   await page.goto('/register', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { name: '注册' })).toBeVisible()
 
-  const signUpStatus = await page.evaluate(async ({ email }) => {
-    const response = await fetch('/api/auth/sign-up/email', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        name: 'Attacker',
-        email,
-        password: 'sparkdot-pass-123',
-        role: 'reviewer',
-      }),
-    })
-    return response.status
-  }, { email })
+  const signUpStatus = await page.evaluate(
+    async ({ email }) => {
+      const response = await fetch('/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Attacker',
+          email,
+          password: 'sparkdot-pass-123',
+          role: 'reviewer',
+        }),
+      })
+      return response.status
+    },
+    { email },
+  )
   expect(signUpStatus).toBe(200)
 
   const updateRoleStatus = await page.evaluate(async () => {
@@ -187,7 +201,9 @@ test('regular user cannot open or self-promote into the moderation queue, and a 
   await expect(page.getByRole('contentinfo')).toBeVisible()
 })
 
-test('maintainer can initialize a Reviewer account repeatedly and the Reviewer can open the moderation queue', async ({ page }) => {
+test('maintainer can initialize a Reviewer account repeatedly and the Reviewer can open the moderation queue', async ({
+  page,
+}) => {
   const email = 'reviewer@example.com'
   const password = 'reviewer-pass-123'
 
@@ -220,11 +236,13 @@ test('shows feedback when sign out fails and allows retrying', async ({ page }) 
   await expect(page).toHaveURL(/\/$/)
   await page.waitForLoadState('networkidle')
 
-  await page.route('**/api/auth/sign-out', (route) => route.fulfill({
-    status: 500,
-    contentType: 'application/json',
-    body: JSON.stringify({ message: 'Internal server error' }),
-  }))
+  await page.route('**/api/auth/sign-out', (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Internal server error' }),
+    }),
+  )
 
   await page.getByRole('button', { name: '退出登录' }).click()
   await expect(page.getByRole('alert')).toContainText('退出失败，请重试。')

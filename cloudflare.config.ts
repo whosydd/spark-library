@@ -14,9 +14,7 @@ const workerNames = {
 
 export default defineConfig((ctx) => {
   const mode = ctx.mode ?? 'production'
-  const databaseId = mode === 'development'
-    ? LOCAL_DATABASE_ID
-    : process.env.SPARKDOT_D1_DATABASE_ID
+  const databaseId = mode === 'development' ? LOCAL_DATABASE_ID : process.env.SPARKDOT_D1_DATABASE_ID
 
   return {
     worker: {

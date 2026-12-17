@@ -17,11 +17,7 @@ function readError(error: unknown): AuthClientError {
 export function loginErrorMessage(error: unknown): string {
   const { code, message, status } = readError(error)
   if (status === 429) return '尝试次数过多，请稍后再试。'
-  if (
-    code === 'INVALID_EMAIL_OR_PASSWORD' ||
-    status === 401 ||
-    message?.includes('Invalid email or password')
-  ) {
+  if (code === 'INVALID_EMAIL_OR_PASSWORD' || status === 401 || message?.includes('Invalid email or password')) {
     return '邮箱或密码不正确。'
   }
   if (code === 'INVALID_EMAIL' || message?.includes('Invalid email')) {

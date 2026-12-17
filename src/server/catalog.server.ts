@@ -14,8 +14,7 @@ const siteColumns = {
 } as const satisfies Record<keyof Site, string>
 
 type SiteRow = {
-  [Field in keyof typeof siteColumns as (typeof siteColumns)[Field]]:
-    Field extends 'paid' ? number : string
+  [Field in keyof typeof siteColumns as (typeof siteColumns)[Field]]: Field extends 'paid' ? number : string
 }
 
 export async function readCatalog(): Promise<Site[]> {

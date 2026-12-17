@@ -93,10 +93,12 @@ test.describe('touch resource preview', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: 'shadcn/ui 原始网页预览' })).toHaveCount(0)
     await page.route('https://**/*', (route) => route.abort())
-    await page.route('https://ui.shadcn.com/**', (route) => route.fulfill({
-      contentType: 'text/html',
-      body: '<!doctype html><title>shadcn/ui</title>',
-    }))
+    await page.route('https://ui.shadcn.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><title>shadcn/ui</title>',
+      }),
+    )
     const [openedSite] = await Promise.all([page.waitForEvent('popup'), visitLink.tap()])
     await expect(openedSite).toHaveURL('https://ui.shadcn.com/')
     await openedSite.close()

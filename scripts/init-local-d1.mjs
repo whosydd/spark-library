@@ -1,12 +1,7 @@
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LOCAL_DATABASE_ID } from './local-d1.mjs'
-import {
-  createCfRunner,
-  parseCatalogArgs,
-  parseCfJsonResults,
-  runCatalogImportCli,
-} from './d1-catalog.mjs'
+import { createCfRunner, parseCatalogArgs, parseCfJsonResults, runCatalogImportCli } from './d1-catalog.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const migrationsDirectory = join(projectRoot, 'migrations')
@@ -52,17 +47,7 @@ export function createLocalD1Target(persistTo) {
     },
     executeSql(sql) {
       return parseCfJsonResults(
-        runCf([
-          'd1',
-          'raw',
-          LOCAL_DATABASE_ID,
-          '--local',
-          '--mode',
-          'development',
-          ...persist,
-          '--sql',
-          sql,
-        ]),
+        runCf(['d1', 'raw', LOCAL_DATABASE_ID, '--local', '--mode', 'development', ...persist, '--sql', sql]),
       )
     },
   }
@@ -82,8 +67,6 @@ function main() {
   })
 }
 
-const isEntrypoint =
-  process.argv[1] !== undefined &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+const isEntrypoint = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 
 if (isEntrypoint) main()

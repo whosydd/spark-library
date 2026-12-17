@@ -55,11 +55,15 @@ function LoginPage() {
           value={password}
           onChange={setPassword}
         />
-        <button className="auth-submit" type="submit" disabled={pending}>登录</button>
+        <button className="auth-submit" type="submit" disabled={pending}>
+          登录
+        </button>
       </form>
       <p className="auth-switch">
         还没有账号？
-        <Link to="/register" search={search.redirect ? { redirect: search.redirect } : {}}>注册新账号</Link>
+        <Link to="/register" search={search.redirect ? { redirect: search.redirect } : {}}>
+          注册新账号
+        </Link>
       </p>
     </AuthPanel>
   )

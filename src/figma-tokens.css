@@ -71,11 +71,11 @@
   --text-figma-body-sm--font-weight: 330;
   --text-figma-link: 20px;
   --text-figma-link--line-height: 1.4;
-  --text-figma-link--letter-spacing: -0.10px;
+  --text-figma-link--letter-spacing: -0.1px;
   --text-figma-link--font-weight: 480;
   --text-figma-button: 20px;
   --text-figma-button--line-height: 1.4;
-  --text-figma-button--letter-spacing: -0.10px;
+  --text-figma-button--letter-spacing: -0.1px;
   --text-figma-button--font-weight: 480;
   --text-figma-eyebrow: 18px;
   --text-figma-eyebrow--line-height: 1.3;
@@ -83,7 +83,7 @@
   --text-figma-eyebrow--font-weight: 400;
   --text-figma-caption: 12px;
   --text-figma-caption--line-height: 1;
-  --text-figma-caption--letter-spacing: 0.60px;
+  --text-figma-caption--letter-spacing: 0.6px;
   --text-figma-caption--font-weight: 400;
 
   /* Radius */

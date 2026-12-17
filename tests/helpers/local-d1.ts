@@ -12,9 +12,7 @@ function resetLocalD1State(stateDirectory: string): void {
     encoding: 'utf8',
   })
   if (result.status !== 0) {
-    throw new Error(
-      `Could not initialize isolated local D1:\n${result.stderr || result.stdout}`,
-    )
+    throw new Error(`Could not initialize isolated local D1:\n${result.stderr || result.stdout}`)
   }
 }
 

@@ -39,7 +39,9 @@ test('puts mobile search within reach before the complete category list', async 
     expect(searchBounds!.y).toBeLessThan(categoryBounds!.y)
 
     await search.fill('shadcn')
-    await expect(page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'shadcn/ui', exact: true }) })).toBeVisible()
+    await expect(
+      page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'shadcn/ui', exact: true }) }),
+    ).toBeVisible()
     await search.clear()
   }
 })

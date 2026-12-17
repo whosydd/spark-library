@@ -43,7 +43,9 @@ function activity(message) {
 }
 
 const heartbeat = setInterval(() => {
-  log(`运行中：phase=${phase}，events=${events}，生成字符=${deltaChars}，已等待 ${elapsedSeconds()}s；最近活动=${lastActivity}`)
+  log(
+    `运行中：phase=${phase}，events=${events}，生成字符=${deltaChars}，已等待 ${elapsedSeconds()}s；最近活动=${lastActivity}`,
+  )
 }, 10_000)
 
 const rl = createInterface({ input: process.stdin, crlfDelay: Infinity })

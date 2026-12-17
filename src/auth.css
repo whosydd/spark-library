@@ -231,7 +231,7 @@
 
 @media (max-width: 720px) {
   .auth-shell .header-jump,
-  .header-inner:has(.header-auth[data-signed-in='true']) .header-jump {
+  .header-inner:has(.header-auth[data-signed-in="true"]) .header-jump {
     display: none;
   }
 

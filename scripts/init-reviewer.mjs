@@ -3,12 +3,7 @@ import { dirname, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { hashPassword } from 'better-auth/crypto'
-import {
-  createRemoteD1Target,
-  parseFlagArgs,
-  rowsToObjects,
-  sqlLiteral,
-} from './d1-catalog.mjs'
+import { createRemoteD1Target, parseFlagArgs, rowsToObjects, sqlLiteral } from './d1-catalog.mjs'
 import { createLocalD1Target } from './init-local-d1.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,13 +36,48 @@ function parseArgs(argv) {
   }
 
   parseFlagArgs(argv, {
-    '--help': { takesValue: false, apply: () => { options.help = true } },
-    '-h': { takesValue: false, apply: () => { options.help = true } },
-    '--email': { takesValue: true, apply: (value) => { options.email = value } },
-    '--name': { takesValue: true, apply: (value) => { options.name = value } },
-    '--password-env': { takesValue: true, apply: (value) => { options.passwordEnv = value } },
-    '--persist-to': { takesValue: true, apply: (value) => { options.persistTo = resolve(process.cwd(), value) } },
-    '--database-id': { takesValue: true, apply: (value) => { options.databaseId = value } },
+    '--help': {
+      takesValue: false,
+      apply: () => {
+        options.help = true
+      },
+    },
+    '-h': {
+      takesValue: false,
+      apply: () => {
+        options.help = true
+      },
+    },
+    '--email': {
+      takesValue: true,
+      apply: (value) => {
+        options.email = value
+      },
+    },
+    '--name': {
+      takesValue: true,
+      apply: (value) => {
+        options.name = value
+      },
+    },
+    '--password-env': {
+      takesValue: true,
+      apply: (value) => {
+        options.passwordEnv = value
+      },
+    },
+    '--persist-to': {
+      takesValue: true,
+      apply: (value) => {
+        options.persistTo = resolve(process.cwd(), value)
+      },
+    },
+    '--database-id': {
+      takesValue: true,
+      apply: (value) => {
+        options.databaseId = value
+      },
+    },
   })
 
   return options
@@ -151,9 +181,7 @@ async function main() {
   try {
     options = validateOptions(parseArgs(process.argv.slice(2)))
   } catch (error) {
-    console.error(
-      `Reviewer initialization aborted: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`Reviewer initialization aborted: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 2
     return
   }
@@ -166,15 +194,11 @@ async function main() {
   try {
     await initReviewer(options)
   } catch (error) {
-    console.error(
-      `Reviewer initialization failed: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    console.error(`Reviewer initialization failed: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1
   }
 }
 
-const isEntrypoint =
-  process.argv[1] !== undefined &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+const isEntrypoint = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 
 if (isEntrypoint) await main()
