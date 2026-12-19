@@ -125,9 +125,15 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
     else if ((!isMobileViewport || !showAllTags) && dialog.open) dialog.close()
   }, [isMobileViewport, showAllTags])
 
-  const updateSearch = (updates: Partial<SearchState>, replace = false) => {
+  const updateSearch = (
+    updates: Partial<SearchState> | ((previous: SearchState) => Partial<SearchState>),
+    replace = false,
+  ) => {
     void navigate({
-      search: (previous) => ({ ...previous, ...updates }),
+      search: (previous) => ({
+        ...previous,
+        ...(typeof updates === 'function' ? updates(previous) : updates),
+      }),
       replace,
     })
   }
@@ -176,10 +182,13 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
   }
 
   const toggleTag = (tag: string) => {
-    const nextTags = activeTags.includes(tag)
-      ? activeTags.filter((activeTag) => activeTag !== tag)
-      : [...activeTags, tag]
-    updateSearch({ tags: nextTags.length ? nextTags : undefined })
+    updateSearch((previous) => {
+      const previousTags = previous.tags ?? []
+      const nextTags = previousTags.includes(tag)
+        ? previousTags.filter((activeTag) => activeTag !== tag)
+        : [...previousTags, tag]
+      return { tags: nextTags.length ? nextTags : undefined }
+    })
   }
 
   const hasFilters = Boolean(query || activeCategory || activeTags.length)
@@ -221,7 +230,11 @@ function LibraryCatalog({ sites }: { sites: Site[] }) {
           type="button"
           aria-pressed={activeCategory === category.name}
           key={category.name}
-          onClick={() => updateSearch({ category: activeCategory === category.name ? undefined : category.name })}
+          onClick={() =>
+            updateSearch((previous) => ({
+              category: previous.category === category.name ? undefined : category.name,
+            }))
+          }
         >
           <span className="category-map-icon">
             <CategoryIcon category={category.name} />

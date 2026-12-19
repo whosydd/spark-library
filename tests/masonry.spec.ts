@@ -137,6 +137,24 @@ test('preserves category, multi-tag, search, URL, and empty-state behavior', asy
   await expect(page.getByRole('article')).toHaveCount(295)
 })
 
+test('preserves rapid multi-tag selections in the same task', async ({ page }) => {
+  await page.getByRole('button', { name: /^工具 / }).click()
+  await page.getByRole('button', { name: /功能标签/ }).click()
+  await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.desktop-tag-list .tag-chip')]
+    for (const tag of ['白板', '代码工具']) {
+      const button = buttons.find((item) => item.textContent?.trim().startsWith(tag))
+      if (!button) throw new Error(`Missing tag ${tag}`)
+      button.click()
+    }
+  })
+  await page.getByRole('searchbox', { name: '搜索站点' }).fill('手绘风白板')
+
+  await expect.poll(() => new URL(page.url()).searchParams.get('tags')).toBe('["白板","代码工具"]')
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(page.locator('.results-toolbar strong')).toHaveText('2')
+})
+
 test('uses three desktop columns, two tablet columns, and one mobile column without overflow', async ({ page }) => {
   for (const [width, expectedColumns] of [
     [1440, 3],
